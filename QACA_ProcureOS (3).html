@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>QACA ProcureOS — Procurement Intelligence Command Centre</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══ DESIGN: Industrial precision · deep slate + emerald + solar amber ═════ */
+:root{
+  --bg:#080e12;--bg2:#0d1419;--bg3:#121c22;--bg4:#182330;--bg5:#1d2b38;
+  --bdr:rgba(255,255,255,.06);--bdr2:rgba(255,255,255,.10);--bdr3:rgba(255,255,255,.16);
+  --tx:#dde8f0;--tx2:#7a93a8;--tx3:#3d5568;
+  --em:#10b981;--em2:#059669;--em-d:rgba(16,185,129,.13);--em-d2:rgba(16,185,129,.06);
+  --amb:#f59e0b;--amb2:#d97706;--amb-d:rgba(245,158,11,.13);
+  --sky:#38bdf8;--sky-d:rgba(56,189,248,.13);
+  --red:#ef4444;--red-d:rgba(239,68,68,.13);
+  --pur:#8b5cf6;--pur-d:rgba(139,92,246,.13);
+  --rose:#fb7185;--rose-d:rgba(251,113,133,.13);
+  --fn:'Inter',sans-serif;--fh:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:8px;--rl:13px;--rx:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--fn);font-size:13px;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:var(--bg5);}
+
+/* ── LAYOUT ── */
+#shell{display:grid;grid-template-columns:220px 1fr;grid-template-rows:52px 1fr;height:100vh;grid-template-areas:"top top" "nav main";}
+@media(max-width:900px){#shell{grid-template-columns:1fr;grid-template-rows:52px auto 1fr;grid-template-areas:"top" "nav" "main";height:auto;}}
+
+/* ── TOPBAR ── */
+#topbar{
+  grid-area:top;background:rgba(8,14,18,.96);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;padding:0 18px;gap:12px;
+  position:sticky;top:0;z-index:200;
+}
+.brand{display:flex;align-items:center;gap:9px;}
+.brand-mark{width:26px;height:26px;background:linear-gradient(135deg,var(--em2),var(--em));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#000;font-family:var(--fh);}
+.brand-name{font-family:var(--fh);font-size:15px;font-weight:700;letter-spacing:-.3px;}
+.brand-name span{color:var(--em);}
+.brand-tag{font-size:9px;font-family:var(--mono);background:var(--em-d);color:var(--em);padding:2px 8px;border-radius:10px;border:1px solid rgba(16,185,129,.2);letter-spacing:.4px;margin-left:4px;}
+#topbar-center{flex:1;display:flex;align-items:center;justify-content:center;gap:22px;}
+.top-kpi{text-align:center;}
+.top-kpi-v{font-size:14px;font-weight:700;font-family:var(--fh);}
+.top-kpi-l{font-size:9px;font-family:var(--mono);color:var(--tx3);letter-spacing:.6px;text-transform:uppercase;}
+#topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.icon-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--bdr2);background:none;color:var(--tx2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .13s;}
+.icon-btn:hover{background:var(--bg4);color:var(--tx);}
+.mvp-toggle{display:flex;background:var(--bg3);border:1px solid var(--bdr2);border-radius:var(--r);overflow:hidden;}
+.mvp-btn{padding:5px 14px;font-size:11px;font-family:var(--mono);cursor:pointer;color:var(--tx3);border:none;background:none;transition:all .13s;letter-spacing:.3px;}
+.mvp-btn.act{background:var(--em);color:#000;font-weight:600;}
+
+/* ── NAV ── */
+#nav{
+  grid-area:nav;background:var(--bg2);border-right:1px solid var(--bdr);
+  padding:10px 0;overflow-y:auto;scrollbar-width:none;
+}
+#nav::-webkit-scrollbar{display:none;}
+.nav-section{padding:10px 14px 4px;font-size:9px;font-family:var(--mono);color:var(--tx3);letter-spacing:1.4px;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 14px;color:var(--tx2);cursor:pointer;font-size:12.5px;transition:all .12s;border-left:2px solid transparent;background:none;border-top:none;border-right:none;border-bottom:none;width:100%;text-align:left;}
+.nav-item:hover{color:var(--tx);background:rgba(255,255,255,.03);}
+.nav-item.act{color:var(--em);background:var(--em-d2);border-left-color:var(--em);}
+.nav-item i{width:16px;font-size:13px;flex-shrink:0;}
+.nav-badge{margin-left:auto;font-size:8.5px;background:var(--red-d);color:var(--red);border-radius:8px;padding:1px 6px;font-family:var(--mono);}
+.nav-badge.ok{background:var(--em-d);color:var(--em);}
+.nav-badge.am{background:var(--amb-d);color:var(--amb);}
+
+/* ── MAIN ── */
+#main-area{grid-area:main;overflow-y:auto;padding:20px;background:var(--bg);}
+.page{display:none;animation:fi .22s ease;}
+.page.act{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── KPI STRIP ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-bottom:14px;}
+.kc{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--rl);padding:13px 15px;position:relative;overflow:hidden;}
+.kc::after{content:'';position:absolute;top:-12px;right:-12px;width:55px;height:55px;border-radius:50%;opacity:.07;pointer-events:none;}
+.kc.em::after{background:var(--em)}.kc.am::after{background:var(--amb)}.kc.sk::after{background:var(--sky)}.kc.rd::after{background:var(--red)}.kc.pu::after{background:var(--pur)}.kc.rs::after{background:var(--rose)}
+.kl{font-size:9px;font-family:var(--mono);color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;}
+.kv{font-size:21px;font-weight:700;font-family:var(--fh);line-height:1;margin-bottom:3px;}
+.kc.em .kv{color:var(--em)} .kc.am .kv{color:var(--amb)} .kc.sk .kv{color:var(--sky)} .kc.rd .kv{color:var(--red)} .kc.pu .kv{color:var(--pur)} .kc.rs .kv{color:var(--rose)}
+.kd{font-size:10.5px;color:var(--tx2);}
+.kdelta{font-size:9px;font-family:var(--mono);padding:1px 6px;border-radius:6px;margin-top:3px;display:inline-block;}
+.up{background:var(--em-d);color:var(--em)}.dn{background:var(--red-d);color:var(--red)}.ne{background:rgba(255,255,255,.06);color:var(--tx2)}
+
+/* ── CARDS ── */
+.card{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--rl);padding:16px 18px;overflow:hidden;}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap;}
+.ct{font-size:13px;font-weight:600;color:var(--tx);font-family:var(--fh);}
+.cs{font-size:10px;color:var(--tx3);margin-top:2px;}
+.cw{position:relative;width:100%;overflow:hidden;}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px;}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px;}
+.g31{display:grid;grid-template-columns:3fr minmax(0,1fr);gap:12px;margin-bottom:12px;}
+.g21{display:grid;grid-template-columns:2fr minmax(0,1fr);gap:12px;margin-bottom:12px;}
+@media(max-width:1000px){.g2,.g3,.g31,.g21{grid-template-columns:1fr;}}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table.dt{width:100%;border-collapse:collapse;font-size:11.5px;}
+table.dt th{text-align:left;padding:7px 9px;font-size:8.5px;font-family:var(--mono);letter-spacing:.9px;text-transform:uppercase;color:var(--tx3);border-bottom:1px solid var(--bdr);font-weight:400;white-space:nowrap;}
+table.dt td{padding:8px 9px;border-bottom:1px solid var(--bdr);color:var(--tx2);white-space:nowrap;vertical-align:middle;}
+table.dt tr:last-child td{border-bottom:none;}
+table.dt tr:hover td{background:rgba(255,255,255,.013);color:var(--tx);}
+table.dt td:first-child{color:var(--tx);font-weight:500;}
+.tr{text-align:right;}
+
+/* ── BADGES ── */
+.b{display:inline-flex;align-items:center;font-size:9px;font-family:var(--mono);padding:2px 7px;border-radius:5px;white-space:nowrap;}
+.b-em{background:var(--em-d);color:var(--em)} .b-am{background:var(--amb-d);color:var(--amb)}
+.b-sk{background:var(--sky-d);color:var(--sky)} .b-rd{background:var(--red-d);color:var(--red)}
+.b-pu{background:var(--pur-d);color:var(--pur)} .b-rs{background:var(--rose-d);color:var(--rose)}
+.b-gy{background:rgba(255,255,255,.07);color:var(--tx2)}
+
+/* ── PROGRESS ── */
+.prow{display:flex;align-items:center;gap:9px;margin-bottom:6px;}
+.plabel{font-size:11px;color:var(--tx2);width:115px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pbar{flex:1;height:5px;background:var(--bg5);border-radius:3px;overflow:hidden;}
+.pfill{height:100%;border-radius:3px;transition:width 1s ease;}
+.pval{font-size:10px;font-family:var(--mono);width:36px;text-align:right;flex-shrink:0;}
+
+/* ── RISK MATRIX ── */
+.risk-cell{padding:7px 9px;border-radius:5px;font-size:11px;font-weight:500;text-align:center;cursor:pointer;transition:filter .15s;}
+.risk-cell:hover{filter:brightness(1.2);}
+
+/* ── STATUS DOTS ── */
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.d-em{background:var(--em)} .d-am{background:var(--amb)} .d-rd{background:var(--red)} .d-sk{background:var(--sky)} .d-gy{background:var(--tx3)}
+
+/* ── TRACKER CARDS ── */
+.track-card{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r);padding:11px 13px;margin-bottom:7px;display:flex;align-items:flex-start;gap:10px;transition:border-color .15s;}
+.track-card:hover{border-color:var(--bdr2);}
+.track-card.urgent{border-left:3px solid var(--red);}
+.track-card.ontrack{border-left:3px solid var(--em);}
+.track-card.watch{border-left:3px solid var(--amb);}
+.tc-icon{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.tc-info{flex:1;min-width:0;}
+.tc-title{font-size:12px;font-weight:600;color:var(--tx);margin-bottom:2px;}
+.tc-sub{font-size:10.5px;color:var(--tx2);}
+.tc-meta{font-size:9.5px;font-family:var(--mono);color:var(--tx3);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ── AI PANEL ── */
+.ai-panel{background:linear-gradient(135deg,var(--bg4),var(--bg3));border:1px solid var(--bdr2);border-radius:var(--rl);padding:15px 17px;}
+.ai-panel-head{font-size:11px;font-family:var(--mono);color:var(--em);letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.ai-stream{font-size:12.5px;color:var(--tx2);line-height:1.75;}
+.cursor{display:inline-block;width:2px;height:13px;background:var(--em);vertical-align:text-bottom;animation:blink .7s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ── SECTION HEADING ── */
+.sh{font-family:var(--fh);font-size:14.5px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:9px;}
+.sh::after{content:'';flex:1;height:1px;background:var(--bdr);}
+
+/* ── MISC ── */
+.mono{font-family:var(--mono);}
+.mt{margin-top:12px;}
+.mb{margin-bottom:12px;}
+.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+select{background:var(--bg4);border:1px solid var(--bdr2);color:var(--tx);padding:5px 9px;border-radius:var(--r);font-size:11px;font-family:var(--fn);outline:none;appearance:none;cursor:pointer;}
+select:focus{border-color:var(--em);}
+.btn-em{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;background:var(--em);color:#000;border:none;border-radius:var(--r);font-size:12px;font-weight:600;font-family:var(--fn);cursor:pointer;transition:opacity .14s;}
+.btn-em:hover{opacity:.85;}
+.btn-em:disabled{opacity:.4;cursor:not-allowed;}
+.btn-outline{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:none;border:1px solid var(--bdr2);color:var(--tx2);border-radius:var(--r);font-size:12px;font-family:var(--fn);cursor:pointer;transition:all .13s;}
+.btn-outline:hover{border-color:var(--em);color:var(--em);}
+.slab{font-size:9px;font-family:var(--mono);color:var(--tx3);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid var(--bdr);}
+
+/* ── MVP SELECTOR ── */
+#mvp-landing{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 52px);flex-direction:column;gap:24px;padding:30px;}
+.mvp-card{background:var(--bg3);border:2px solid var(--bdr2);border-radius:var(--rx);padding:28px 30px;max-width:520px;width:100%;cursor:pointer;transition:all .2s;}
+.mvp-card:hover{border-color:var(--em);transform:translateY(-2px);box-shadow:0 0 40px rgba(16,185,129,.08);}
+.mvp-card.selected{border-color:var(--em);background:var(--em-d2);}
+.mvp-card h2{font-family:var(--fh);font-size:20px;font-weight:800;margin-bottom:6px;}
+.mvp-card p{font-size:12.5px;color:var(--tx2);line-height:1.65;margin-bottom:14px;}
+.mvp-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:8px;margin-right:4px;margin-bottom:3px;}
+
+/* Loading indicator */
+#loading-bar{height:2px;background:linear-gradient(90deg,var(--em),var(--sky),var(--amb));position:fixed;top:52px;left:0;right:0;z-index:300;display:none;animation:lb 1s infinite;}
+@keyframes lb{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+@media(max-width:600px){
+  .kv{font-size:18px;}
+  #topbar-center{display:none;}
+  .kpi-strip{grid-template-columns:repeat(2,1fr);}
+  #main-area{padding:12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Loading bar -->
+<div id="loading-bar"></div>
+
+<!-- ═══ TOPBAR ═══════════════════════════════════════════════ -->
+<div id="shell">
+<header id="topbar">
+  <div class="brand">
+    <div class="brand-mark">Q</div>
+    <div class="brand-name">QACA <span>ProcureOS</span></div>
+    <span class="brand-tag">CPO COMMAND CENTRE</span>
+  </div>
+  <div id="topbar-center">
+    <div class="top-kpi"><div class="top-kpi-v" id="hdr-spend" style="color:var(--em)">—</div><div class="top-kpi-l">Active Spend</div></div>
+    <div class="top-kpi"><div class="top-kpi-v" id="hdr-otif" style="color:var(--amb)">—</div><div class="top-kpi-l">OTIF %</div></div>
+    <div class="top-kpi"><div class="top-kpi-v" id="hdr-risk" style="color:var(--red)">—</div><div class="top-kpi-l">Risk Alerts</div></div>
+    <div class="top-kpi"><div class="top-kpi-v" id="hdr-vendors" style="color:var(--sky)">—</div><div class="top-kpi-l">Active Vendors</div></div>
+  </div>
+  <div id="topbar-right">
+    <div class="mvp-toggle">
+      <button class="mvp-btn act" id="mvp1-btn" onclick="switchMVP(1)">MVP 1 · Renewable</button>
+      <button class="mvp-btn" id="mvp2-btn" onclick="switchMVP(2)">MVP 2 · Enterprise</button>
+    </div>
+    <div class="icon-btn" onclick="showToast('Refreshing live data…')">⟳</div>
+    <div class="icon-btn" onclick="showToast('Export report generated')">↓</div>
+  </div>
+</header>
+
+<!-- ═══ NAV ═══════════════════════════════════════════════════ -->
+<nav id="nav">
+  <div class="nav-section">Overview</div>
+  <button class="nav-item act" data-page="dashboard">
+    <i>⬡</i> CPO Dashboard
+  </button>
+  <button class="nav-item" data-page="equipment">
+    <i>⚡</i> Equipment Tracker
+    <span class="nav-badge" id="nb-equip">3</span>
+  </button>
+  <button class="nav-item" data-page="vendors">
+    <i>🏭</i> Vendor Performance
+  </button>
+
+  <div class="nav-section">Procurement</div>
+  <button class="nav-item" data-page="demand">
+    <i>📊</i> Demand & Supply
+  </button>
+  <button class="nav-item" data-page="contracts">
+    <i>📋</i> Contracts & Sourcing
+  </button>
+  <button class="nav-item" data-page="po-tracker">
+    <i>📦</i> PO / Invoice Tracker
+  </button>
+
+  <div class="nav-section">Operations</div>
+  <button class="nav-item" data-page="warehouse">
+    <i>🏗️</i> Warehouse & Inventory
+  </button>
+  <button class="nav-item" data-page="logistics">
+    <i>🚛</i> Logistics & Delivery
+  </button>
+  <button class="nav-item" data-page="risk">
+    <i>⚠️</i> Risk & Governance
+    <span class="nav-badge" id="nb-risk">5</span>
+  </button>
+
+  <div class="nav-section">Intelligence</div>
+  <button class="nav-item" data-page="analytics">
+    <i>📈</i> Analytics & Reports
+  </button>
+  <button class="nav-item" data-page="advisor">
+    <i>🧠</i> AI Procurement Advisor
+  </button>
+
+  <div class="nav-section">Compliance Intelligence</div>
+  <button class="nav-item" data-page="audit-copilot"><i style="font-style:normal">🤖</i> AI Audit Copilot<span class="nav-badge am">NEW</span></button>
+  <button class="nav-item" data-page="compliance-portal"><i style="font-style:normal">🛡️</i> Compliance Portal<span class="nav-badge am">NEW</span></button>
+  <button class="nav-item" data-page="esg"><i style="font-style:normal">🌿</i> ESG Intelligence<span class="nav-badge am">NEW</span></button>
+  <button class="nav-item" data-page="supplier-assurance"><i style="font-style:normal">🏭</i> Supplier Assurance<span class="nav-badge am">NEW</span></button>
+  <button class="nav-item" data-page="remote-audit"><i style="font-style:normal">📱</i> Remote Audit<span class="nav-badge am">NEW</span></button>
+  <button class="nav-item" data-page="exec-analytics"><i style="font-style:normal">📊</i> Exec Analytics<span class="nav-badge am">NEW</span></button>
+</nav>
+
+<!-- ═══ MAIN ═══════════════════════════════════════════════════ -->
+<main id="main-area">
+
+<!-- ─────────────────── CPO DASHBOARD ─────────────────── -->
+<div class="page act" id="page-dashboard">
+  <div class="kpi-strip" id="cpo-kpis"></div>
+
+  <div class="g3">
+    <div class="card" style="grid-column:1/3">
+      <div class="card-h">
+        <div><div class="ct">Project Procurement Status — Renewable Portfolio</div><div class="cs">All active projects · FY2025-26</div></div>
+        <div class="flex">
+          <select id="proj-filter" onchange="renderProjectTable()">
+            <option value="all">All Projects</option>
+            <option value="solar">Solar</option><option value="wind">Wind</option><option value="bess">BESS</option><option value="hv">HV Transformer</option>
+          </select>
+          <span class="b b-em" id="active-count">—</span>
+        </div>
+      </div>
+      <div class="tw"><table class="dt" id="proj-table">
+        <thead><tr><th>Project</th><th>Type</th><th>PO Value</th><th>Delivered</th><th>Schedule</th><th>OTIF</th><th>Risk</th><th>Next Milestone</th></tr></thead>
+        <tbody id="proj-tbody"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Equipment Status</div><div class="cs">By category · live</div></div></div>
+      <div class="cw" style="height:190px"><canvas id="equipChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">OTIF Trend</div><div class="cs">12 weeks</div></div></div>
+      <div class="cw" style="height:160px"><canvas id="otifChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Spend by Category</div><div class="cs">QTD</div></div></div>
+      <div class="cw" style="height:160px"><canvas id="spendChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Vendor Health</div><div class="cs">Top 8</div></div></div>
+      <div id="vendor-health-list"></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">🚨 Critical Alerts — CPO Action Required</div></div></div>
+      <div id="cpo-alerts"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">AI Executive Brief</div><div class="cs" id="brief-ts">—</div></div>
+        <button class="btn-em" style="padding:5px 12px;font-size:11px" onclick="generateBrief()">✦ Regenerate</button>
+      </div>
+      <div class="ai-panel">
+        <div class="ai-panel-head">✦ AI PROCUREMENT INTELLIGENCE · QACA PROCUREOS</div>
+        <div class="ai-stream" id="brief-stream">Click "Regenerate" for a live AI executive brief based on current portfolio data.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── EQUIPMENT TRACKER ─────────────── -->
+<div class="page" id="page-equipment">
+  <div class="kpi-strip">
+    <div class="kc em"><div class="kl">Solar Modules</div><div class="kv">1,240</div><div class="kd">units tracked</div><div class="kdelta up">↑ 87% delivered</div></div>
+    <div class="kc am"><div class="kl">Wind Turbines</div><div class="kv">18</div><div class="kd">units · 4 delayed</div><div class="kdelta dn">2 critical delays</div></div>
+    <div class="kc sk"><div class="kl">BESS Containers</div><div class="kv">6</div><div class="kd">MWh · on schedule</div><div class="kdelta up">On track</div></div>
+    <div class="kc rd"><div class="kl">HV Transformers</div><div class="kv">4</div><div class="kd">units · 1 at risk</div><div class="kdelta dn">Long-lead alert</div></div>
+    <div class="kc pu"><div class="kl">Total PO Value</div><div class="kv">₹842Cr</div><div class="kd">Equipment only</div></div>
+  </div>
+
+  <div class="sh">Equipment Delivery Tracking</div>
+  <div id="equip-track-list"></div>
+
+  <div class="g2 mt">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Long-Lead Item Watch</div><div class="cs">Lead time vs schedule buffer</div></div></div>
+      <div class="cw" style="height:210px"><canvas id="leadChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Equipment Receipt Calendar</div><div class="cs">Next 12 weeks</div></div></div>
+      <div id="equip-cal"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── VENDOR PERFORMANCE ──────────── -->
+<div class="page" id="page-vendors">
+  <div class="kpi-strip">
+    <div class="kc em"><div class="kl">Platinum Vendors</div><div class="kv">8</div><div class="kd">Score ≥ 90</div></div>
+    <div class="kc sk"><div class="kl">Gold Vendors</div><div class="kv">14</div><div class="kd">Score 75–89</div></div>
+    <div class="kc am"><div class="kl">Watch List</div><div class="kv">6</div><div class="kd">Score 60–74</div></div>
+    <div class="kc rd"><div class="kl">At Risk</div><div class="kv">3</div><div class="kd">Score &lt;60 — action needed</div></div>
+    <div class="kc pu"><div class="kl">Avg OTIF</div><div class="kv">81%</div><div class="kd">Target: 90%</div></div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Vendor Performance Scorecard</div><div class="cs">All active suppliers · last 90 days</div></div></div>
+      <div class="tw"><table class="dt">
+        <thead><tr><th>Vendor</th><th>Category</th><th>OTIF%</th><th>Quality</th><th>Docs</th><th>Payment</th><th>Overall</th><th>Tier</th><th>Trend</th></tr></thead>
+        <tbody id="vendor-tbody"></tbody>
+      </table></div>
+    </div>
+    <div>
+      <div class="card mb">
+        <div class="card-h"><div><div class="ct">Score Distribution</div></div></div>
+        <div class="cw" style="height:180px"><canvas id="vendorDistChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><div class="ct">OTIF vs Quality</div><div class="cs">Quadrant view</div></div></div>
+        <div class="cw" style="height:180px"><canvas id="vendorScatterChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── DEMAND & SUPPLY ─────────────── -->
+<div class="page" id="page-demand">
+  <div class="kpi-strip">
+    <div class="kc em"><div class="kl">Active Demand Requests</div><div class="kv">47</div><div class="kd">Across 12 projects</div></div>
+    <div class="kc am"><div class="kl">Pending Sourcing</div><div class="kv">₹124Cr</div><div class="kd">Awaiting vendor shortlist</div></div>
+    <div class="kc sk"><div class="kl">Confirmed Supply</div><div class="kv">₹678Cr</div><div class="kd">PO issued, delivery scheduled</div></div>
+    <div class="kc rd"><div class="kl">Supply Gaps</div><div class="kv">9</div><div class="kd">Items at risk of shortage</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Demand vs Supply Coverage</div><div class="cs">By equipment category</div></div></div>
+      <div class="cw" style="height:220px"><canvas id="demandChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Category Demand Forecast</div><div class="cs">6-month rolling</div></div></div>
+      <div class="cw" style="height:220px"><canvas id="demandForeChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div><div class="ct">Supply Shortage Register</div><div class="cs">Items below safety stock or without confirmed supply</div></div></div>
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Item</th><th>Project</th><th>Required Qty</th><th>Confirmed</th><th>Gap</th><th>Lead Time</th><th>Action</th><th>Owner</th></tr></thead>
+      <tbody id="shortage-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ─────────────────── CONTRACTS & SOURCING ─────────── -->
+<div class="page" id="page-contracts">
+  <div class="kpi-strip">
+    <div class="kc em"><div class="kl">Active Contracts</div><div class="kv">34</div><div class="kd">Total value ₹1,240Cr</div></div>
+    <div class="kc am"><div class="kl">Expiring &lt;90 Days</div><div class="kv">7</div><div class="kd">Renewal action needed</div></div>
+    <div class="kc sk"><div class="kl">Open RFQs</div><div class="kv">5</div><div class="kd">Bids due this month</div></div>
+    <div class="kc rd"><div class="kl">Cost Avoidance</div><div class="kv">₹28Cr</div><div class="kd">YTD from negotiation</div></div>
+    <div class="kc pu"><div class="kl">Spend Savings</div><div class="kv">4.2%</div><div class="kd">vs benchmark</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Contract Expiry Radar</div><div class="cs">Next 6 months</div></div></div>
+      <div class="cw" style="height:210px"><canvas id="contractChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Sourcing Savings Waterfall</div><div class="cs">YTD FY26</div></div></div>
+      <div class="cw" style="height:210px"><canvas id="savingsChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div><div class="ct">Active Contracts Register</div></div></div>
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Contract</th><th>Vendor</th><th>Category</th><th>Value</th><th>Start</th><th>Expiry</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="contract-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ─────────────────── PO / INVOICE TRACKER ─────────── -->
+<div class="page" id="page-po-tracker">
+  <div class="kpi-strip">
+    <div class="kc em"><div class="kl">Open POs</div><div class="kv">89</div><div class="kd">Value ₹342Cr</div></div>
+    <div class="kc am"><div class="kl">Pending Invoices</div><div class="kv">23</div><div class="kd">Awaiting approval</div></div>
+    <div class="kc sk"><div class="kl">Avg Cycle Time</div><div class="kv">6.2d</div><div class="kd">P2P · target 5d</div></div>
+    <div class="kc rd"><div class="kl">Overdue (&gt;30d)</div><div class="kv">₹8.4Cr</div><div class="kd">Aging — immediate action</div></div>
+    <div class="kc pu"><div class="kl">Invoice Match Rate</div><div class="kv">91%</div><div class="kd">3-way match</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Invoice Aging Buckets</div><div class="cs">₹Cr outstanding</div></div></div>
+      <div class="cw" style="height:200px"><canvas id="agingChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">P2P Cycle Time Trend</div><div class="cs">12 weeks</div></div></div>
+      <div class="cw" style="height:200px"><canvas id="cycleChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div><div class="ct">PO Register — Top 20 by Value</div></div></div>
+    <div class="tw"><table class="dt">
+      <thead><tr><th>PO No.</th><th>Vendor</th><th>Description</th><th>PO Value</th><th>GRN Status</th><th>Invoice</th><th>Due Date</th><th>Aging</th><th>Status</th></tr></thead>
+      <tbody id="po-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ─────────────────── WAREHOUSE & INVENTORY ─────────── -->
+<div class="page" id="page-warehouse">
+  <div class="kpi-strip">
+    <div class="kc em"><div class="kl">Total SKUs</div><div class="kv">1,847</div><div class="kd">Across 4 warehouses</div></div>
+    <div class="kc am"><div class="kl">Inventory Value</div><div class="kv">₹187Cr</div><div class="kd">At cost</div></div>
+    <div class="kc sk"><div class="kl">Turnover Ratio</div><div class="kv">4.2x</div><div class="kd">Target: 5x</div></div>
+    <div class="kc rd"><div class="kl">Slow Moving</div><div class="kv">234</div><div class="kd">SKUs &gt;90 days idle</div></div>
+    <div class="kc pu"><div class="kl">Space Utilisation</div><div class="kv">78%</div><div class="kd">3,800 sqm total</div></div>
+  </div>
+
+  <div class="g3">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Stock vs Safety Level</div><div class="cs">Critical items</div></div></div>
+      <div class="cw" style="height:200px"><canvas id="stockChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Inventory by Category</div></div></div>
+      <div class="cw" style="height:200px"><canvas id="invCatChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Site Storage Status</div></div></div>
+      <div id="site-storage"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── RISK & GOVERNANCE ─────────────── -->
+<div class="page" id="page-risk">
+  <div class="kpi-strip">
+    <div class="kc rd"><div class="kl">Critical Risks</div><div class="kv">5</div><div class="kd">Immediate escalation</div></div>
+    <div class="kc am"><div class="kl">High Risks</div><div class="kv">11</div><div class="kd">Monitor weekly</div></div>
+    <div class="kc em"><div class="kl">Mitigated</div><div class="kv">8</div><div class="kd">This quarter</div></div>
+    <div class="kc sk"><div class="kl">Compliance Score</div><div class="kv">94%</div><div class="kd">ISO 9001/14001</div></div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Risk Register</div><div class="cs">Probability × Impact</div></div></div>
+      <div id="risk-matrix-wrap"></div>
+      <div class="tw mt"><table class="dt">
+        <thead><tr><th>Risk ID</th><th>Description</th><th>Category</th><th>Probability</th><th>Impact</th><th>Level</th><th>Owner</th><th>Mitigation</th><th>Status</th></tr></thead>
+        <tbody id="risk-tbody"></tbody>
+      </table></div>
+    </div>
+    <div>
+      <div class="card mb">
+        <div class="card-h"><div><div class="ct">Risk by Category</div></div></div>
+        <div class="cw" style="height:190px"><canvas id="riskCatChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><div class="ct">Governance Compliance</div></div></div>
+        <div id="govern-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── ANALYTICS ─────────────────────── -->
+<div class="page" id="page-analytics">
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Monthly Spend vs Budget</div><div class="cs">FY 2025-26 · ₹Cr</div></div></div>
+      <div class="cw" style="height:210px"><canvas id="spendVsBudgetChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Savings Performance</div><div class="cs">Cost avoidance + negotiation savings</div></div></div>
+      <div class="cw" style="height:210px"><canvas id="savingsPerfChart"></canvas></div>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Vendor OTIF Trend</div></div></div>
+      <div class="cw" style="height:170px"><canvas id="otifVendorChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">PO Cycle Time</div></div></div>
+      <div class="cw" style="height:170px"><canvas id="poCycleChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Top Spend Categories</div></div></div>
+      <div class="cw" style="height:170px"><canvas id="topSpendChart"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><div><div class="ct">CPO Procurement Scorecard — FY26 YTD</div></div></div>
+    <div id="scorecard-grid"></div>
+  </div>
+</div>
+
+<!-- ─────────────────── AI ADVISOR ─────────────────────── -->
+<div class="page" id="page-advisor">
+  <div class="kpi-strip">
+    <div class="kc em"><div class="kl">AI Insights Generated</div><div class="kv">47</div><div class="kd">This month</div></div>
+    <div class="kc am"><div class="kl">Actions Taken</div><div class="kv">31</div><div class="kd">66% adoption rate</div></div>
+    <div class="kc sk"><div class="kl">Cost Identified</div><div class="kv">₹18Cr</div><div class="kd">From AI recommendations</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">AI Procurement Recommendations</div><div class="cs">Live intelligence — updated every 6 hours</div></div></div>
+      <div id="ai-recs"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Ask Your Procurement AI</div><div class="cs">Context-aware · Claude-powered</div></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="quick-qs">
+        <button class="b b-em" style="cursor:pointer;border:none;padding:5px 11px" onclick="askAI('What is our biggest supplier risk this week?')">Top supplier risk</button>
+        <button class="b b-sk" style="cursor:pointer;border:none;padding:5px 11px" onclick="askAI('Which equipment items need expediting urgently?')">Expedite alerts</button>
+        <button class="b b-am" style="cursor:pointer;border:none;padding:5px 11px" onclick="askAI('Where can we reduce spend by 10% this quarter?')">Cost reduction</button>
+        <button class="b b-pu" style="cursor:pointer;border:none;padding:5px 11px" onclick="askAI('What contracts expire in the next 60 days?')">Expiring contracts</button>
+        <button class="b b-rs" style="cursor:pointer;border:none;padding:5px 11px" onclick="askAI('Give me a OTIF improvement plan for bottom 3 vendors')">OTIF plan</button>
+      </div>
+      <textarea id="ai-input" style="width:100%;background:var(--bg4);border:1px solid var(--bdr2);color:var(--tx);padding:10px;border-radius:var(--r);font-size:13px;font-family:var(--fn);outline:none;resize:vertical;min-height:70px" placeholder="Ask any procurement or supply chain question…"></textarea>
+      <button class="btn-em mt" onclick="askAI()">✦ Ask AI Advisor</button>
+      <div id="ai-output" style="display:none;border-top:1px solid var(--bdr);padding-top:12px;margin-top:12px">
+        <div style="font-size:9.5px;font-family:var(--mono);color:var(--em);margin-bottom:7px">✦ AI PROCUREMENT ADVISOR · QACA PROCUREOS</div>
+        <div id="ai-stream" class="ai-stream"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────── LOGISTICS ──────────────────────── -->
+<div class="page" id="page-logistics">
+  <div class="kpi-strip">
+    <div class="kc em"><div class="kl">In-Transit Shipments</div><div class="kv">34</div><div class="kd">Value ₹89Cr</div></div>
+    <div class="kc am"><div class="kl">Delayed</div><div class="kv">7</div><div class="kd">Avg 8 days late</div></div>
+    <div class="kc sk"><div class="kl">Delivered This Week</div><div class="kv">12</div><div class="kd">₹41Cr value</div></div>
+    <div class="kc rd"><div class="kl">Customs Held</div><div class="kv">2</div><div class="kd">Clearance pending</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Shipment Status Breakdown</div></div></div>
+      <div class="cw" style="height:210px"><canvas id="shipChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Logistics Delay Reasons</div></div></div>
+      <div class="cw" style="height:210px"><canvas id="delayChart"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><div><div class="ct">Active Shipment Tracker</div></div></div>
+    <div class="tw"><table class="dt">
+      <thead><tr><th>Shipment ID</th><th>Vendor</th><th>Equipment</th><th>Origin</th><th>Destination</th><th>Dispatch</th><th>ETA</th><th>Delay</th><th>Status</th></tr></thead>
+      <tbody id="ship-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+</main>
+</div><!-- /shell -->
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--bg4);border:1px solid var(--em);color:var(--tx);padding:8px 18px;border-radius:20px;font-size:12px;z-index:999;display:none;white-space:nowrap;box-shadow:0 0 20px rgba(16,185,129,.15)"></div>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   QACA PROCUREOS — FULL DATA & CHART ENGINE
+   MVP1: Renewable Energy Procurement (Solar/Wind/BESS/HV)
+   MVP2: Enterprise TIC Procurement (Training/Inspection/Cert)
+   CPO Dashboard — Santanu Sarker's design vision
+═══════════════════════════════════════════════════════════ */
+
+const TC='#3d5568';
+let _curMVP=1;
+const _ch={};
+
+/* ── Helpers ─────────────────────────────────────────────── */
+const el=id=>document.getElementById(id);
+function fmt(v){return '₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0});}
+function fmtCr(v){return '₹'+(Math.abs(v)/10000000).toFixed(1)+'Cr';}
+function showToast(msg,d=2800){const t=el('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>{t.style.display='none';},d);}
+function mkC(id,cfg){if(_ch[id]){try{_ch[id].destroy();}catch(e){}delete _ch[id];}const cv=el(id);if(!cv)return;_ch[id]=new Chart(cv.getContext('2d'),cfg);}
+const BC={responsive:true,maintainAspectRatio:false,animation:{duration:400},
+  plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+  scales:{x:{ticks:{color:TC,font:{size:9}},grid:{color:'rgba(255,255,255,.03)'}},
+          y:{ticks:{color:TC,font:{size:9}},grid:{color:'rgba(255,255,255,.04)'}}}};
+
+/* ── DATA: MVP 1 — Renewable ─────────────────────────────── */
+const MVP1 = {
+  topbarData:{spend:'₹842Cr',otif:'81%',risk:'5',vendors:'47'},
+  kpis:[
+    {cls:'em',l:'Total Procurement Spend',v:'₹842Cr',d:'Active projects FY26',delta:'up',dt:'+12% vs FY25'},
+    {cls:'am',l:'OTIF Rate',v:'81%',d:'Target: 90%',delta:'dn',dt:'−9pp vs target'},
+    {cls:'rd',l:'Critical Risk Items',v:'5',d:'Immediate CPO action',delta:'dn',dt:'3 new this week'},
+    {cls:'sk',l:'Active POs',v:'89',d:'Value ₹342Cr',delta:'up',dt:'+7 this week'},
+    {cls:'pu',l:'Vendor Count',v:'47',d:'31 active, 16 shortlisted',delta:'ne',dt:'3 on probation'},
+    {cls:'em',l:'Cost Savings YTD',v:'₹28Cr',d:'4.2% of total spend',delta:'up',dt:'↑ Target: 5%'},
+  ],
+  projects:[
+    {name:'Rajasthan Solar 500MW',type:'solar',poVal:'₹240Cr',delivered:'72%',schedule:'On Track',otif:86,risk:'Low',next:'String inverter delivery Jul 10'},
+    {name:'Tamil Nadu Wind Farm 120MW',type:'wind',poVal:'₹180Cr',delivered:'45%',schedule:'Delayed',otif:68,risk:'High',next:'Turbine nacelle — 14d delay'},
+    {name:'Gujarat BESS 200MWh',type:'bess',poVal:'₹95Cr',delivered:'88%',schedule:'On Track',otif:92,risk:'Low',next:'BMS commissioning Jul 20'},
+    {name:'Maharashtra HV Substation',type:'hv',poVal:'₹145Cr',delivered:'31%',schedule:'At Risk',otif:74,risk:'Critical',next:'315kV transformer — long lead'},
+    {name:'Karnataka Solar 150MW',type:'solar',poVal:'₹82Cr',delivered:'94%',schedule:'On Track',otif:95,risk:'Low',next:'Final inspection Aug 2'},
+    {name:'AP Wind + Storage Hybrid',type:'wind',poVal:'₹100Cr',delivered:'18%',schedule:'Delayed',otif:61,risk:'High',next:'Tower section shipment customs hold'},
+  ],
+  vendors:[
+    {name:'Trina Solar Ltd',cat:'Solar Modules',otif:88,qual:91,docs:94,pay:87,score:90,tier:'Platinum',trend:'↑'},
+    {name:'Siemens Gamesa',cat:'Wind Turbines',otif:72,qual:85,docs:78,pay:82,score:79,tier:'Gold',trend:'↓'},
+    {name:'CATL Energy',cat:'BESS Containers',otif:94,qual:96,docs:91,pay:90,score:93,tier:'Platinum',trend:'↑'},
+    {name:'ABB HV Systems',cat:'HV Transformers',otif:65,qual:88,docs:74,pay:85,score:78,tier:'Gold',trend:'↓'},
+    {name:'Nextracker Inc',cat:'Tracker Systems',otif:91,qual:89,docs:95,pay:88,score:91,tier:'Platinum',trend:'↑'},
+    {name:'Sterlite Power',cat:'Cables & Grid',otif:78,qual:82,docs:88,pay:79,score:82,tier:'Gold',trend:'→'},
+    {name:'Vikram Solar',cat:'Solar Modules',otif:84,qual:87,docs:86,pay:83,score:85,tier:'Gold',trend:'↑'},
+    {name:'Schneider Electric',cat:'Switchgear',otif:58,qual:76,docs:65,pay:72,score:68,tier:'Watch',trend:'↓'},
+    {name:'Indo Polymers',cat:'Cables',otif:44,qual:62,docs:55,pay:68,score:57,tier:'At Risk',trend:'↓'},
+  ],
+  risks:[
+    {id:'R-001',desc:'HV Transformer delivery — 45-day long lead breach',cat:'Delivery',prob:'High',impact:'Critical',level:'Critical',owner:'CPO',mit:'Expedite alternate supplier ABB vs BHEL',status:'Open'},
+    {id:'R-002',desc:'Wind turbine tower section — customs delay AP',cat:'Logistics',prob:'High',impact:'High',level:'Critical',owner:'SCM Lead',mit:'Pre-clearance filing + freight forwarder escalation',status:'In Progress'},
+    {id:'R-003',desc:'Solar cell anti-dumping duty — cost impact ₹8Cr',cat:'Regulatory',prob:'Medium',impact:'High',level:'High',owner:'Legal',mit:'Duty drawback claim + alternative BOM review',status:'Open'},
+    {id:'R-004',desc:'Siemens Gamesa OTIF below 75% — Q2 trend',cat:'Vendor',prob:'High',impact:'High',level:'High',owner:'CPO',mit:'Formal performance notice + penalty clause trigger',status:'Escalated'},
+    {id:'R-005',desc:'BESS lithium cell shortage — global supply crunch',cat:'Supply',prob:'Medium',impact:'High',level:'High',owner:'SCM Lead',mit:'Dual-source with Panasonic — LOI under negotiation',status:'In Progress'},
+    {id:'R-006',desc:'PO approval bottleneck — avg 8.2 days vs 3-day SLA',cat:'Process',prob:'Low',impact:'Medium',level:'Medium',owner:'Finance',mit:'DocuSign workflow automation + delegation matrix',status:'Open'},
+    {id:'R-007',desc:'2 vendors without ISO 9001 — QACA audit gap',cat:'Compliance',prob:'Low',impact:'High',level:'Medium',owner:'Quality',mit:'Conditional approval with 60-day certification commitment',status:'Watch'},
+  ],
+  aiRecs:[
+    {sev:'critical',title:'Expedite HV Transformer — Maharashtra Substation at Risk',body:'Schedule impact: 45-day delay on 315kV transformer threatens project commissioning. BHEL lead time: 16 weeks vs 12-week window remaining. Recommend: dual-source with Siemens (available in 10 weeks, +12% cost). Financial impact of delay: ₹4.2Cr/week liquidated damages.',action:'Issue expedite PO to Siemens by Friday',meta:['Impact: ₹4.2Cr/wk','Probability: 85%','Owner: CPO']},
+    {sev:'high',title:'Indo Polymers — Vendor Performance Breach',body:'OTIF dropped to 44% in June (SLA: 80%). 3 consecutive months below threshold. Contract clause 8.2 permits penalty trigger at >2 months breach. Recommend: formal notice this week, penalty of ₹1.2Cr, and initiate alternate qualification process for Polycab.',action:'Issue formal performance notice',meta:['Penalty: ₹1.2Cr','Alt vendor: 4 weeks','Approval needed']},
+    {sev:'medium',title:'7 Contracts Expiring Before Oct 2026',body:'Solar O&M, Cable supply, and Transport logistics contracts expire Q3 FY27. Early renewal (3 months prior) historically achieves 4-6% better rates vs reactive renewal. Recommend: initiate renewal RFQ for all 7 simultaneously to negotiate volume leverage.',action:'Launch renewal RFQ by July 20',meta:['Value: ₹84Cr','Saving potential: ₹3.5Cr','Deadline: Jul 20']},
+    {sev:'info',title:'Spend Analytics: Tail Spend Opportunity',body:'₹12Cr annual spend across 18 vendors with <₹50L each represents 8% of total spend but 34% of PO processing load. Consolidating to 4-5 preferred suppliers via blanket orders can reduce admin cost by 40% and improve pricing by 6-8%.',action:'Launch tail spend consolidation project',meta:['Potential: ₹96L saving','Timeline: 6 weeks','Effort: Low']},
+  ]
+};
+
+/* ── DATA: MVP 2 — Enterprise TIC ────────────────────────── */
+const MVP2 = {
+  topbarData:{spend:'₹124Cr',otif:'88%',risk:'3',vendors:'112'},
+  kpis:[
+    {cls:'em',l:'Total Procurement Spend',v:'₹124Cr',d:'QACA enterprise ops FY26',delta:'up',dt:'+8% vs FY25'},
+    {cls:'am',l:'Training Material OTIF',v:'88%',d:'Target: 92%',delta:'dn',dt:'−4pp vs target'},
+    {cls:'sk',l:'Active Vendor Contracts',v:'112',d:'Across 14 categories',delta:'up',dt:'+12 this year'},
+    {cls:'pu',l:'Certification Kits in Stock',v:'4,240',d:'43 days forward cover',delta:'up',dt:'↑ +8%'},
+    {cls:'rd',l:'Stockout Incidents',v:'3',d:'Last 30 days',delta:'dn',dt:'2 critical — ops impact'},
+    {cls:'em',l:'Savings vs Benchmark',v:'6.1%',d:'₹7.6Cr saved YTD',delta:'up',dt:'↑ Above target'},
+  ],
+  projects:[
+    {name:'ISO 45001 Training Kits — Pan India',type:'solar',poVal:'₹8.4Cr',delivered:'91%',schedule:'On Track',otif:93,risk:'Low',next:'Batch 7 dispatch Jul 15'},
+    {name:'Inspection Equipment — NABL Labs',type:'hv',poVal:'₹14.2Cr',delivered:'62%',schedule:'Delayed',otif:71,risk:'High',next:'Calibration certs pending vendor'},
+    {name:'Certification Document Printing',type:'bess',poVal:'₹3.1Cr',delivered:'100%',schedule:'On Track',otif:100,risk:'Low',next:'Quarterly reorder Aug 1'},
+    {name:'Digital Learning Platform LMS',type:'wind',poVal:'₹22Cr',delivered:'45%',schedule:'At Risk',otif:68,risk:'High',next:'AWS infra setup delayed 3 weeks'},
+    {name:'Auditor PPE & Safety Kits',type:'solar',poVal:'₹5.8Cr',delivered:'78%',schedule:'On Track',otif:88,risk:'Low',next:'Season 2 batch delivery'},
+  ],
+  vendors:[
+    {name:'TCSiON Learning',cat:'LMS Platform',otif:89,qual:92,docs:94,pay:88,score:91,tier:'Platinum',trend:'↑'},
+    {name:'Blue Star Data',cat:'IT Infrastructure',otif:76,qual:84,docs:80,pay:82,score:80,tier:'Gold',trend:'→'},
+    {name:'Nilkamal',cat:'Furniture & Fit-out',otif:92,qual:88,docs:90,pay:87,score:89,tier:'Platinum',trend:'↑'},
+    {name:'Reliable Printers',cat:'Document Printing',otif:68,qual:78,docs:72,pay:75,score:73,tier:'Watch',trend:'↓'},
+    {name:'3M India',cat:'PPE Supplies',otif:95,qual:96,docs:98,pay:92,score:95,tier:'Platinum',trend:'↑'},
+    {name:'EY Learning',cat:'Facilitator Content',otif:82,qual:90,docs:85,pay:84,score:85,tier:'Gold',trend:'↑'},
+    {name:'Xerox India',cat:'Office Equipment',otif:72,qual:80,docs:76,pay:78,score:76,tier:'Gold',trend:'→'},
+    {name:'Local Courier Co.',cat:'Last-mile Delivery',otif:51,qual:58,docs:60,pay:65,score:58,tier:'At Risk',trend:'↓'},
+  ],
+  risks:[
+    {id:'R-001',desc:'LMS platform delivery delayed — 3 training cohorts impacted',cat:'Delivery',prob:'High',impact:'High',level:'Critical',owner:'CPO',mit:'Escalate to AWS account team + parallel manual delivery',status:'Escalated'},
+    {id:'R-002',desc:'NABL calibration equipment — regulatory compliance gap',cat:'Compliance',prob:'Medium',impact:'Critical',level:'Critical',owner:'Quality',mit:'Accelerate NABL-approved alternate supplier qualification',status:'In Progress'},
+    {id:'R-003',desc:'Print vendor reliability — 3 ISO kit delays in June',cat:'Vendor',prob:'High',impact:'Medium',level:'High',owner:'SCM',mit:'Dual-source + build 2-week safety stock buffer',status:'Open'},
+  ],
+  aiRecs:[
+    {sev:'critical',title:'LMS Platform Delay — 3 Cohorts At Risk',body:'AWS cloud setup for digital learning platform is 3 weeks behind. 3 training cohorts totalling 840 learners are affected from August. Recommend: emergency migration to Azure (existing enterprise agreement) to recover timeline by 2 weeks.',action:'Escalate to IT + AWS account manager today',meta:['Learners at risk: 840','Recovery: 2 wks','Cost delta: ₹8L']},
+    {sev:'high',title:'Local Courier OTIF at 51% — Replace Immediately',body:'Last-mile delivery vendor scoring 51% OTIF across Q1 FY26. Certification kit delays directly impact client NPS. Blue Dart Express available at 8% premium with 96% OTIF track record. Replacing this vendor recovers 28% of current delivery failure rate.',action:'Issue termination notice + onboard Blue Dart',meta:['OTIF recovery: +28%','Cost: +8%','Timeline: 3 weeks']},
+  ]
+};
+
+function getData(){return _curMVP===1?MVP1:MVP2;}
+
+/* ── Nav wiring ──────────────────────────────────────────── */
+document.querySelectorAll('.nav-item').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('act'));
+    btn.classList.add('act');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('act'));
+    const pg=btn.dataset.page; el('page-'+pg).classList.add('act');
+    buildPage(pg);
+  });
+});
+
+function buildPage(pg){
+  if(pg==='dashboard')   buildDashboard();
+  if(pg==='equipment')   buildEquipment();
+  if(pg==='vendors')     buildVendors();
+  if(pg==='risk')        buildRisk();
+  if(pg==='analytics')   buildAnalytics();
+  if(pg==='advisor')     buildAdvisor();
+  if(pg==='demand')      buildDemand();
+  if(pg==='contracts')   buildContracts();
+  if(pg==='po-tracker')  buildPO();
+  if(pg==='warehouse')   buildWarehouse();
+  if(pg==='logistics')   buildLogistics();
+}
+
+/* ── MVP switch ──────────────────────────────────────────── */
+function switchMVP(n){
+  _curMVP=n;
+  el('mvp1-btn').classList.toggle('act',n===1);
+  el('mvp2-btn').classList.toggle('act',n===2);
+  buildDashboard();
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('act'));
+  document.querySelector('[data-page="dashboard"]').classList.add('act');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('act'));
+  el('page-dashboard').classList.add('act');
+  showToast(n===1?'MVP 1: Renewable Energy Procurement loaded':'MVP 2: Enterprise TIC Procurement loaded');
+}
+
+/* ── DASHBOARD ───────────────────────────────────────────── */
+function buildDashboard(){
+  const D=getData();
+  // topbar
+  el('hdr-spend').textContent=D.topbarData.spend;
+  el('hdr-otif').textContent=D.topbarData.otif;
+  el('hdr-risk').textContent=D.topbarData.risk;
+  el('hdr-vendors').textContent=D.topbarData.vendors;
+
+  // KPIs
+  el('cpo-kpis').innerHTML=D.kpis.map(k=>`
+    <div class="kc ${k.cls}">
+      <div class="kl">${k.l}</div>
+      <div class="kv">${k.v}</div>
+      <div class="kd">${k.d}</div>
+      <div class="kdelta ${k.delta}">${k.dt}</div>
+    </div>`).join('');
+
+  renderProjectTable();
+
+  // Equipment donut
+  mkC('equipChart',{type:'doughnut',data:{
+    labels:['Solar Modules','Wind Turbines','BESS','HV Transformers','Other'],
+    datasets:[{data:[38,24,18,14,6],backgroundColor:['#10b981','#38bdf8','#8b5cf6','#f59e0b','#3d5568'],borderWidth:0,hoverOffset:4}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{color:'#7a93a8',font:{size:9},boxWidth:8,padding:6}}}}});
+
+  // OTIF trend
+  const wks=['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'];
+  const otifD=[74,76,79,77,80,82,79,81,83,80,82,81];
+  mkC('otifChart',{type:'line',data:{labels:wks,datasets:[
+    {label:'OTIF%',data:otifD,borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.07)',tension:.4,fill:true,pointRadius:2,borderWidth:2},
+    {label:'Target',data:Array(12).fill(90),borderColor:'rgba(16,185,129,.4)',borderDash:[4,3],pointRadius:0,borderWidth:1.5,fill:false}
+  ]},options:{...BC,scales:{...BC.scales,y:{...BC.scales.y,min:60,max:100,ticks:{color:TC,font:{size:9},callback:v=>v+'%'}}}}});
+
+  // Spend donut
+  mkC('spendChart',{type:'doughnut',data:{
+    labels:['Solar','Wind','BESS','HV','Cables','Civil','Logistics'],
+    datasets:[{data:[28,22,11,17,8,9,5],backgroundColor:['#10b981','#38bdf8','#8b5cf6','#f59e0b','#fb7185','#059669','#3d5568'],borderWidth:0,hoverOffset:4}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{color:'#7a93a8',font:{size:9},boxWidth:8,padding:5}}}}});
+
+  // Vendor health
+  el('vendor-health-list').innerHTML=D.vendors.slice(0,6).map(v=>{
+    const col=v.score>=90?'var(--em)':v.score>=75?'var(--sky)':v.score>=60?'var(--amb)':'var(--red)';
+    return `<div class="prow">
+      <div class="plabel">${v.name.split(' ')[0]}</div>
+      <div class="pbar"><div class="pfill" style="width:${v.score}%;background:${col}"></div></div>
+      <div class="pval mono" style="color:${col}">${v.score}</div>
+    </div>`;
+  }).join('');
+
+  // Alerts
+  el('cpo-alerts').innerHTML=D.aiRecs.slice(0,4).map(r=>{
+    const sevCol={critical:'var(--red)',high:'var(--amb)',medium:'var(--sky)',info:'var(--em)'}[r.sev];
+    return `<div class="track-card ${r.sev==='critical'?'urgent':r.sev==='high'?'watch':'ontrack'}">
+      <div class="tc-icon" style="background:${sevCol}20;color:${sevCol}">
+        ${r.sev==='critical'?'🚨':r.sev==='high'?'⚠️':r.sev==='medium'?'ℹ️':'✅'}
+      </div>
+      <div class="tc-info">
+        <div class="tc-title">${r.title}</div>
+        <div class="tc-sub">${r.body.slice(0,100)}…</div>
+        <div class="tc-meta">${r.meta.map(m=>`<span>${m}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  el('brief-ts').textContent='Last generated: '+new Date().toLocaleTimeString('en-IN');
+}
+
+function renderProjectTable(){
+  const D=getData();
+  const filter=el('proj-filter')?.value||'all';
+  const projs=filter==='all'?D.projects:D.projects.filter(p=>p.type===filter);
+  el('active-count').textContent=projs.length+' projects';
+  el('proj-tbody').innerHTML=projs.map(p=>{
+    const rCol={Low:'b-em',High:'b-rd',Critical:'b-rd',Medium:'b-am'}[p.risk]||'b-gy';
+    const sCol={On_Track:'b-em',Delayed:'b-rd','At_Risk':'b-am'}[p.schedule?.replace(' ','_')]||'b-gy';
+    const otifCol=p.otif>=85?'var(--em)':p.otif>=70?'var(--amb)':'var(--red)';
+    return `<tr>
+      <td><div style="font-weight:600">${p.name}</div></td>
+      <td><span class="b b-gy">${p.type.toUpperCase()}</span></td>
+      <td class="tr mono">${p.poVal}</td>
+      <td class="tr">
+        <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
+          <div style="width:60px;height:4px;background:var(--bg5);border-radius:2px;overflow:hidden">
+            <div style="height:100%;width:${p.delivered};background:var(--em);border-radius:2px"></div>
+          </div>
+          ${p.delivered}
+        </div>
+      </td>
+      <td><span class="b ${p.schedule==='On Track'?'b-em':p.schedule==='Delayed'?'b-rd':'b-am'}">${p.schedule}</span></td>
+      <td class="tr mono" style="color:${otifCol}">${p.otif}%</td>
+      <td><span class="b ${rCol}">${p.risk}</span></td>
+      <td style="font-size:11px;color:var(--tx3)">${p.next}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── EQUIPMENT ───────────────────────────────────────────── */
+function buildEquipment(){
+  const equip=[
+    {name:'Solar Modules — 450W Bi-facial',proj:'Rajasthan 500MW',qty:'12,400 units',del:'10,788 (87%)',eta:'Jul 10',status:'ontrack',note:'Shipment 7/8 received',icon:'☀️'},
+    {name:'Wind Turbine Nacelles — 3.6MW',proj:'Tamil Nadu 120MW',qty:'18 units',del:'8 (44%)',eta:'Aug 15 (+14d)',status:'urgent',note:'Factory delay — production issue Siemens DE',icon:'💨'},
+    {name:'BESS Container 40ft — 1MWh',proj:'Gujarat 200MWh',qty:'6 units',del:'5 (83%)',eta:'Jul 20',status:'ontrack',note:'Final unit at port — customs cleared',icon:'🔋'},
+    {name:'315kV Power Transformer',proj:'Maharashtra Sub',qty:'4 units',del:'1 (25%)',eta:'Sep 5 (+45d)',status:'urgent',note:'BHEL production slot delayed — critical path item',icon:'⚡'},
+    {name:'Solar String Inverters 100kW',proj:'Rajasthan 500MW',qty:'240 units',del:'180 (75%)',eta:'Jul 14',status:'watch',note:'Batch 4 of 5 shipped',icon:'🔌'},
+    {name:'Wind Tower Sections (3-piece)',proj:'AP Wind+Storage',qty:'54 sections',del:'0 (0%)',eta:'TBD',status:'urgent',note:'Customs hold — anti-dumping investigation',icon:'🏗️'},
+    {name:'NIFTY 110kV Switchgear',proj:'Karnataka Solar',qty:'12 bays',del:'12 (100%)',eta:'Delivered',status:'ontrack',note:'Commissioned Jul 2',icon:'⚙️'},
+    {name:'BESS BMS Control Units',proj:'Gujarat 200MWh',qty:'6 sets',del:'6 (100%)',eta:'Delivered',status:'ontrack',note:'Commissioning in progress',icon:'🖥️'},
+  ];
+  el('equip-track-list').innerHTML=equip.map(e=>`
+    <div class="track-card ${e.status}">
+      <div class="tc-icon" style="background:${e.status==='ontrack'?'var(--em-d)':e.status==='urgent'?'var(--red-d)':'var(--amb-d)'}; color:${e.status==='ontrack'?'var(--em)':e.status==='urgent'?'var(--red)':'var(--amb)'}; font-size:18px">${e.icon}</div>
+      <div class="tc-info" style="flex:1">
+        <div class="tc-title">${e.name}</div>
+        <div class="tc-sub">${e.proj} · Ordered: ${e.qty} · Delivered: ${e.del}</div>
+        <div class="tc-meta">
+          <span>ETA: ${e.eta}</span>
+          <span>${e.note}</span>
+        </div>
+      </div>
+      <span class="b ${e.status==='ontrack'?'b-em':e.status==='urgent'?'b-rd':'b-am'}">${e.status==='ontrack'?'ON TRACK':e.status==='urgent'?'DELAYED':'WATCH'}</span>
+    </div>`).join('');
+
+  // Lead time chart
+  const items=['315kV Trafo','Nacelles','BESS Containers','Switchgear','Inverters','Tower Sec.'];
+  const leadTime=[22,18,16,12,10,14]; const buffer=[4,2,6,8,12,0];
+  mkC('leadChart',{type:'bar',data:{labels:items,datasets:[
+    {label:'Lead Time (wks)',data:leadTime,backgroundColor:'rgba(56,189,248,.7)',borderRadius:4},
+    {label:'Schedule Buffer (wks)',data:buffer,backgroundColor:'rgba(16,185,129,.5)',borderRadius:4},
+  ]},options:{...BC,indexAxis:'y',plugins:{legend:{display:true,labels:{color:TC,font:{size:9},boxWidth:8,padding:7}}},scales:{x:{...BC.scales.x,ticks:{...BC.scales.x.ticks,callback:v=>v+'wk'}},y:{...BC.scales.y}}}});
+
+  // Calendar
+  const upcoming=[{wk:'Jul 10',item:'Solar Modules Batch 8',proj:'Rajasthan',ok:true},{wk:'Jul 14',item:'String Inverters Batch 5',proj:'Rajasthan',ok:true},{wk:'Jul 20',item:'BESS Unit 6',proj:'Gujarat',ok:true},{wk:'Aug 15',item:'Wind Nacelles (if recovered)',proj:'TN',ok:false},{wk:'Sep 5',item:'315kV Transformers',proj:'Maharashtra',ok:false}];
+  el('equip-cal').innerHTML=upcoming.map(u=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:12px">
+      <span style="font-family:var(--mono);color:${u.ok?'var(--em)':'var(--red)'};width:55px;flex-shrink:0">${u.wk}</span>
+      <span style="flex:1;color:var(--tx)">${u.item}</span>
+      <span class="b ${u.ok?'b-em':'b-rd'}">${u.proj}</span>
+    </div>`).join('');
+}
+
+/* ── VENDORS ─────────────────────────────────────────────── */
+function buildVendors(){
+  const D=getData();
+  el('vendor-tbody').innerHTML=D.vendors.map(v=>{
+    const tCol={Platinum:'b-em',Gold:'b-sk',Watch:'b-am','At Risk':'b-rd'}[v.tier]||'b-gy';
+    const sc=v.score;
+    const scCol=sc>=90?'var(--em)':sc>=75?'var(--sky)':sc>=60?'var(--amb)':'var(--red)';
+    return `<tr>
+      <td>${v.name}</td><td><span class="b b-gy">${v.cat}</span></td>
+      <td class="tr mono" style="color:${v.otif>=85?'var(--em)':v.otif>=70?'var(--amb)':'var(--red)'}">${v.otif}%</td>
+      <td class="tr mono">${v.qual}</td><td class="tr mono">${v.docs}</td><td class="tr mono">${v.pay}</td>
+      <td class="tr mono" style="color:${scCol};font-weight:600">${sc}</td>
+      <td><span class="b ${tCol}">${v.tier}</span></td>
+      <td style="font-size:14px;color:${v.trend==='↑'?'var(--em)':v.trend==='↓'?'var(--red)':'var(--tx3)'}">${v.trend}</td>
+    </tr>`;
+  }).join('');
+
+  mkC('vendorDistChart',{type:'bar',data:{
+    labels:['≥90 Platinum','75-89 Gold','60-74 Watch','<60 At Risk'],
+    datasets:[{data:[3,3,1,2],backgroundColor:['#10b981','#38bdf8','#f59e0b','#ef4444'],borderRadius:6}]
+  },options:{...BC,plugins:{legend:{display:false}},scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,stepSize:1}}}}});
+
+  const vd=D.vendors;
+  mkC('vendorScatterChart',{type:'scatter',data:{datasets:[{
+    label:'Vendors',
+    data:vd.map(v=>({x:v.otif,y:v.qual,label:v.name.split(' ')[0]})),
+    backgroundColor:vd.map(v=>v.score>=90?'#10b98190':v.score>=75?'#38bdf890':v.score>=60?'#f59e0b90':'#ef444490'),
+    pointRadius:7,pointHoverRadius:9,
+  }]},options:{...BC,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${vd[ctx.dataIndex]?.name}: OTIF ${ctx.raw.x}% · Qual ${ctx.raw.y}`}}},
+    scales:{x:{min:30,max:100,ticks:{color:TC,font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.03)'},title:{display:true,text:'OTIF%',color:TC,font:{size:9}}},
+            y:{min:50,max:100,ticks:{color:TC,font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.04)'},title:{display:true,text:'Quality%',color:TC,font:{size:9}}}}}});
+}
+
+/* ── RISK ────────────────────────────────────────────────── */
+function buildRisk(){
+  const D=getData();
+  el('risk-tbody').innerHTML=D.risks.map(r=>{
+    const lCol={Critical:'b-rd',High:'b-am',Medium:'b-sk',Low:'b-em'}[r.level]||'b-gy';
+    return `<tr>
+      <td class="mono">${r.id}</td><td>${r.desc}</td>
+      <td><span class="b b-gy">${r.cat}</span></td>
+      <td>${r.prob}</td><td>${r.impact}</td>
+      <td><span class="b ${lCol}">${r.level}</span></td>
+      <td>${r.owner}</td>
+      <td style="font-size:11px;color:var(--tx3);max-width:200px;white-space:normal">${r.mit}</td>
+      <td><span class="b ${r.status==='Open'?'b-am':r.status==='In Progress'?'b-sk':r.status==='Escalated'?'b-rd':'b-em'}">${r.status}</span></td>
+    </tr>`;
+  }).join('');
+
+  mkC('riskCatChart',{type:'doughnut',data:{
+    labels:['Delivery','Logistics','Regulatory','Vendor','Supply','Process','Compliance'],
+    datasets:[{data:[2,1,1,2,1,1,1],backgroundColor:['#ef4444','#f59e0b','#8b5cf6','#ef4444','#38bdf8','#10b981','#fb7185'],borderWidth:0,hoverOffset:4}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{color:'#7a93a8',font:{size:9},boxWidth:7,padding:5}}}}});
+
+  el('govern-list').innerHTML=[
+    ['ISO 9001:2015','Active','Surveillance Jul 2026','b-em'],
+    ['ISO 14001:2015','Active','Renewal Oct 2026','b-em'],
+    ['NABL Accreditation','Active','Review Aug 2026','b-em'],
+    ['Vendor Code of Conduct','Signed','34/47 vendors','b-sk'],
+    ['Anti-Corruption Policy','Active','Last training Mar 2026','b-em'],
+    ['Data Privacy (DPDP)','In Progress','60% compliance','b-am'],
+  ].map(([l,s,d,b])=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12px">
+      <div><span style="color:var(--tx)">${l}</span><div style="font-size:10px;color:var(--tx3)">${d}</div></div>
+      <span class="b ${b}">${s}</span>
+    </div>`).join('');
+}
+
+/* ── ANALYTICS ───────────────────────────────────────────── */
+function buildAnalytics(){
+  const months=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+  const spend=[62,71,84,92,88,95,102,98,88,76,82,78];
+  const budget=[80,80,90,95,95,100,110,105,95,85,90,85];
+  mkC('spendVsBudgetChart',{type:'bar',data:{labels:months,datasets:[
+    {label:'Actual Spend',data:spend,backgroundColor:'rgba(16,185,129,.7)',borderRadius:4},
+    {label:'Budget',data:budget,type:'line',borderColor:'rgba(245,158,11,.8)',borderDash:[4,3],pointRadius:0,borderWidth:2,fill:false},
+  ]},options:{...BC,plugins:{legend:{display:true,labels:{color:TC,font:{size:10},boxWidth:8,padding:7}}},scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,callback:v=>'₹'+v+'Cr'}}}}});
+
+  mkC('savingsPerfChart',{type:'bar',data:{labels:['Price Negotiation','Volume Consolidation','Spec Optimisation','Alternate Sourcing','P2P Automation','Early Payment','Total'],
+    datasets:[{data:[8.4,6.2,4.8,5.1,2.3,1.8,28.6],backgroundColor:['#10b981','#10b981','#10b981','#10b981','#10b981','#10b981','#38bdf8'],borderRadius:5}]
+  },options:{...BC,scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,callback:v=>'₹'+v+'Cr'}}}}});
+
+  mkC('otifVendorChart',{type:'line',data:{labels:['Apr','May','Jun'],datasets:[
+    {label:'Platinum',data:[94,95,93],borderColor:'#10b981',tension:.4,pointRadius:3,borderWidth:2,fill:false},
+    {label:'Gold',data:[82,80,83],borderColor:'#38bdf8',tension:.4,pointRadius:3,borderWidth:2,fill:false},
+    {label:'Watch',data:[68,65,67],borderColor:'#f59e0b',tension:.4,pointRadius:3,borderWidth:2,fill:false},
+    {label:'At Risk',data:[48,52,44],borderColor:'#ef4444',tension:.4,pointRadius:3,borderWidth:2,fill:false},
+  ]},options:{...BC,plugins:{legend:{display:true,labels:{color:TC,font:{size:9},boxWidth:7,padding:5}}},scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,callback:v=>v+'%'},min:30,max:100}}}});
+
+  mkC('poCycleChart',{type:'bar',data:{labels:['Apr','May','Jun'],datasets:[{label:'Avg days',data:[8.4,7.1,6.2],backgroundColor:'rgba(56,189,248,.7)',borderRadius:5}]},
+    options:{...BC,scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,callback:v=>v+'d'}}}}});
+
+  mkC('topSpendChart',{type:'doughnut',data:{
+    labels:['Solar','Wind','BESS','HV Trfo','Cables','Civil','Logistics','Other'],
+    datasets:[{data:[28,22,11,17,8,7,5,2],backgroundColor:['#10b981','#38bdf8','#8b5cf6','#f59e0b','#fb7185','#059669','#3d5568','#1d2b38'],borderWidth:0}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{color:'#7a93a8',font:{size:9},boxWidth:7,padding:4}}}}});
+
+  el('scorecard-grid').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:8px">
+    ${[['Spend Compliance','96%','b-em','% spend under contract'],['Cost Savings','4.2%','b-em','vs benchmark 3%'],['OTIF Rate','81%','b-am','Target 90%'],['Vendor Count','47','b-sk','31 active'],['P2P Cycle Time','6.2d','b-am','Target 5d'],['Contract Coverage','89%','b-em','% spend under SLA'],['Risk Mitigations','8/13','b-sk','this quarter'],['Sustainability','72%','b-sk','Green suppliers %']].map(([l,v,b,d])=>`
+      <div style="background:var(--bg4);border:1px solid var(--bdr);border-radius:var(--r);padding:12px">
+        <div style="font-size:9px;font-family:var(--mono);color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px">${l}</div>
+        <div class="b ${b}" style="font-size:18px;font-family:'Space Grotesk';font-weight:700;padding:0;background:none;border-radius:0">${v}</div>
+        <div style="font-size:10.5px;color:var(--tx3);margin-top:3px">${d}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+/* ── DEMAND, CONTRACTS, PO, WAREHOUSE, LOGISTICS ─────────── */
+function buildDemand(){
+  const cats=['Solar Modules','Wind Turbines','BESS Containers','HV Transformers','Cables','Civil Works'];
+  const demand=[100,100,100,100,100,100];const supply=[87,65,100,45,82,91];
+  mkC('demandChart',{type:'bar',data:{labels:cats,datasets:[
+    {label:'Demand',data:demand,backgroundColor:'rgba(56,189,248,.5)',borderRadius:4},
+    {label:'Supply Confirmed',data:supply,backgroundColor:'rgba(16,185,129,.7)',borderRadius:4},
+  ]},options:{...BC,plugins:{legend:{display:true,labels:{color:TC,font:{size:9},boxWidth:8,padding:7}}},scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,callback:v=>v+'%'}}}}});
+  const months=['Jul','Aug','Sep','Oct','Nov','Dec'];
+  mkC('demandForeChart',{type:'line',data:{labels:months,datasets:[
+    {label:'Solar Modules',data:[120,145,160,140,110,95],borderColor:'#10b981',tension:.4,pointRadius:2,fill:false,borderWidth:2},
+    {label:'Wind Turbines',data:[40,60,80,70,50,30],borderColor:'#38bdf8',tension:.4,pointRadius:2,fill:false,borderWidth:2},
+    {label:'BESS Containers',data:[20,20,40,60,40,20],borderColor:'#8b5cf6',tension:.4,pointRadius:2,fill:false,borderWidth:2},
+  ]},options:{...BC,plugins:{legend:{display:true,labels:{color:TC,font:{size:9},boxWidth:8,padding:7}}},scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,callback:v=>v+'%'}}}}});
+  el('shortage-tbody').innerHTML=[
+    {item:'HV 315kV Transformer',proj:'Maharashtra Sub',req:'4 units',conf:'1',gap:'3',lead:'22 wks',action:'Expedite dual-source',owner:'CPO'},
+    {item:'Wind Tower Sections (lower)',proj:'AP Hybrid',req:'18 pcs',conf:'0',gap:'18',lead:'14 wks',action:'Resolve customs hold',owner:'SCM'},
+    {item:'BESS Lithium Cells (spare)',proj:'Gujarat',req:'240 kWh',conf:'180',gap:'60 kWh',lead:'8 wks',action:'LOI to Panasonic',owner:'SCM'},
+    {item:'Solar Mounting L-Feet',proj:'Karnataka',req:'8,400',conf:'7,200',gap:'1,200',lead:'3 wks',action:'PO to secondary vendor',owner:'Buyer'},
+  ].map(s=>`<tr>
+    <td>${s.item}</td><td><span class="b b-gy">${s.proj}</span></td>
+    <td class="tr">${s.req}</td><td class="tr" style="color:var(--em)">${s.conf}</td>
+    <td class="tr" style="color:var(--red);font-weight:600">${s.gap}</td>
+    <td class="tr mono">${s.lead}</td><td style="font-size:11px;color:var(--amb)">${s.action}</td>
+    <td>${s.owner}</td>
+  </tr>`).join('');
+}
+
+function buildContracts(){
+  mkC('contractChart',{type:'bar',data:{
+    labels:['Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets:[{label:'Contracts expiring',data:[1,2,4,1,3,2],backgroundColor:['#10b981','#38bdf8','#ef4444','#10b981','#f59e0b','#38bdf8'],borderRadius:6}]
+  },options:{...BC,scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,stepSize:1}}}}});
+  mkC('savingsChart',{type:'bar',data:{
+    labels:['Negotiation','Volume Disc.','Spec Opt.','Alt Source','Automation','Early Pay'],
+    datasets:[{data:[8.4,6.2,4.8,5.1,2.3,1.8],backgroundColor:'#10b981',borderRadius:5}]
+  },options:{...BC,scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,callback:v=>'₹'+v+'Cr'}}}}});
+  el('contract-tbody').innerHTML=[
+    {name:'Solar Module Supply MSA',vendor:'Trina Solar',cat:'Solar',val:'₹182Cr',start:'Apr 25',exp:'Mar 27',type:'MSA',status:'Active'},
+    {name:'Wind Turbine Supply EPC',vendor:'Siemens Gamesa',cat:'Wind',val:'₹145Cr',start:'Jan 25',exp:'Dec 26',type:'EPC',status:'Active'},
+    {name:'HV Transformer Supply',vendor:'ABB HV Systems',cat:'HV',val:'₹98Cr',start:'Feb 25',exp:'Aug 26',type:'PO',status:'Renewal Soon'},
+    {name:'Transport Logistics Pan India',vendor:'Mahindra Logistics',cat:'Transport',val:'₹22Cr',start:'Apr 25',exp:'Sep 26',type:'Rate Contract',status:'Renewal Soon'},
+    {name:'Solar O&M — Rajasthan',vendor:'Vikram Solar',cat:'O&M',val:'₹14Cr',start:'Jul 25',exp:'Jun 27',type:'AMC',status:'Active'},
+  ].map(c=>`<tr>
+    <td>${c.name}</td><td>${c.vendor}</td><td><span class="b b-gy">${c.cat}</span></td>
+    <td class="tr mono">${c.val}</td><td>${c.start}</td><td>${c.exp}</td>
+    <td><span class="b b-gy">${c.type}</span></td>
+    <td><span class="b ${c.status==='Active'?'b-em':'b-am'}">${c.status}</span></td>
+    <td><button class="btn-outline" style="padding:3px 9px;font-size:10px" onclick="showToast('Opening contract…')">View</button></td>
+  </tr>`).join('');
+}
+
+function buildPO(){
+  mkC('agingChart',{type:'bar',data:{
+    labels:['0-15d','16-30d','31-60d','61-90d','>90d'],
+    datasets:[{data:[124,62,28,12,8.4],backgroundColor:['#10b981','#38bdf8','#f59e0b','#ef4444','#8b5cf6'],borderRadius:6}]
+  },options:{...BC,scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,callback:v=>'₹'+v+'Cr'}}}}});
+  const wks=['W1','W2','W3','W4','W5','W6','W7','W8'];
+  mkC('cycleChart',{type:'line',data:{labels:wks,datasets:[
+    {label:'P2P Days',data:[9.2,8.8,8.1,7.6,7.1,6.8,6.4,6.2],borderColor:'#38bdf8',backgroundColor:'rgba(56,189,248,.07)',tension:.4,fill:true,pointRadius:3,borderWidth:2},
+    {label:'Target',data:Array(8).fill(5),borderColor:'rgba(16,185,129,.4)',borderDash:[4,3],pointRadius:0,borderWidth:1.5,fill:false},
+  ]},options:{...BC,plugins:{legend:{display:true,labels:{color:TC,font:{size:9},boxWidth:7,padding:7}}},scales:{...BC.scales,y:{...BC.scales.y,ticks:{...BC.scales.y.ticks,callback:v=>v+'d'}}}}});
+  el('po-tbody').innerHTML=[
+    {no:'PO-2025-0421',vend:'Trina Solar',desc:'450W Bifacial Panels Batch 8',val:'₹18.4Cr',grn:'Partial GRN',inv:'Received',due:'Jul 15',age:'3d',stat:'In Process'},
+    {no:'PO-2025-0398',vend:'CATL Energy',desc:'BESS Container Unit 6',val:'₹15.8Cr',grn:'Full GRN',inv:'Approved',due:'Jul 12',age:'6d',stat:'Payment Due'},
+    {no:'PO-2025-0445',vend:'Siemens Gamesa',desc:'Wind Turbine Nacelle #9',val:'₹24.2Cr',grn:'Pending',inv:'Hold',due:'Aug 15',age:'—',stat:'Delayed'},
+    {no:'PO-2025-0312',vend:'ABB HV Systems',desc:'315kV Power Transformer',val:'₹38.6Cr',grn:'Pending',inv:'Not raised',due:'Sep 5',age:'—',stat:'Long Lead'},
+    {no:'PO-2025-0467',vend:'Nextracker',desc:'Single-axis Tracker Rails',val:'₹8.2Cr',grn:'Full GRN',inv:'Received',due:'Jul 8',age:'8d',stat:'Overdue'},
+  ].map(p=>`<tr>
+    <td class="mono" style="font-size:10px">${p.no}</td>
+    <td>${p.vend}</td><td style="max-width:180px;white-space:normal;font-size:11px">${p.desc}</td>
+    <td class="tr mono">${p.val}</td>
+    <td><span class="b b-gy">${p.grn}</span></td>
+    <td><span class="b ${p.inv==='Approved'?'b-em':p.inv==='Hold'?'b-rd':p.inv==='Received'?'b-sk':'b-gy'}">${p.inv}</span></td>
+    <td>${p.due}</td><td>${p.age}</td>
+    <td><span class="b ${p.stat==='Overdue'?'b-rd':p.stat==='Delayed'?'b-am':p.stat==='Payment Due'?'b-sk':'b-gy'}">${p.stat}</span></td>
+  </tr>`).join('');
+}
+
+function buildWarehouse(){
+  const items=['Solar Panels','Inverters','Cables','Hardware','PPE','Spares'];
+  mkC('stockChart',{type:'bar',data:{labels:items,datasets:[
+    {label:'Current Stock',data:[2400,180,8400,12000,450,840],backgroundColor:'rgba(16,185,129,.7)',borderRadius:4},
+    {label:'Safety Level',data:[500,40,2000,3000,100,200],backgroundColor:'rgba(245,158,11,.5)',borderRadius:4},
+  ]},options:{...BC,plugins:{legend:{display:true,labels:{color:TC,font:{size:9},boxWidth:7,padding:7}}}}});
+  mkC('invCatChart',{type:'doughnut',data:{
+    labels:['Solar','Wind','BESS','Cables','Civil','Spares'],
+    datasets:[{data:[48,18,14,11,6,3],backgroundColor:['#10b981','#38bdf8','#8b5cf6','#f59e0b','#059669','#3d5568'],borderWidth:0}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{color:'#7a93a8',font:{size:9},boxWidth:7,padding:5}}}}});
+  el('site-storage').innerHTML=[
+    {site:'Rajasthan Site Warehouse',cap:'2,400 sqm',util:92,status:'Near Full'},
+    {site:'Gujarat Storage Yard',cap:'800 sqm',util:68,status:'OK'},
+    {site:'Pune Central Store',cap:'400 sqm',util:45,status:'OK'},
+    {site:'AP Site Container',cap:'200 sqm',util:12,status:'Low'},
+  ].map(s=>{
+    const col=s.util>=85?'var(--red)':s.util>=60?'var(--amb)':'var(--em)';
+    return `<div style="padding:8px 0;border-bottom:1px solid var(--bdr)">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+        <span style="color:var(--tx)">${s.site}</span>
+        <span class="b ${s.util>=85?'b-rd':s.util>=60?'b-am':'b-em'}">${s.status}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="flex:1;height:4px;background:var(--bg5);border-radius:2px;overflow:hidden">
+          <div style="height:100%;width:${s.util}%;background:${col};border-radius:2px"></div>
+        </div>
+        <span style="font-size:10px;font-family:var(--mono);color:var(--tx3)">${s.util}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function buildLogistics(){
+  mkC('shipChart',{type:'doughnut',data:{
+    labels:['In Transit','Delivered','Delayed','Customs Hold'],
+    datasets:[{data:[23,9,7,2],backgroundColor:['#38bdf8','#10b981','#f59e0b','#ef4444'],borderWidth:0,hoverOffset:4}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{color:'#7a93a8',font:{size:9},boxWidth:8,padding:7}}}}});
+  mkC('delayChart',{type:'bar',data:{
+    labels:['Customs','Weather','Production','Port Congestion','Docs Issue','Capacity'],
+    datasets:[{data:[2,1,3,1,2,1],backgroundColor:'rgba(245,158,11,.7)',borderRadius:5}]
+  },options:{...BC,indexAxis:'y',scales:{...BC.scales,x:{...BC.scales.x,ticks:{...BC.scales.x.ticks,stepSize:1}}}}});
+  el('ship-tbody').innerHTML=[
+    {id:'SH-2025-081',vend:'Trina Solar',equip:'Solar Modules 420 units',from:'Shanghai',to:'Rajasthan',disp:'Jun 28',eta:'Jul 10',delay:'—',stat:'In Transit'},
+    {id:'SH-2025-074',vend:'Siemens Gamesa',equip:'Wind Nacelle #8',from:'Germany',to:'Chennai Port',disp:'Jun 15',eta:'Aug 10 (+14d)',delay:'+14d',stat:'Delayed'},
+    {id:'SH-2025-089',vend:'ABB HV',equip:'315kV Transformer 1of4',from:'Vadodara',to:'Pune',disp:'Jul 1',eta:'Jul 5',delay:'—',stat:'Delivered'},
+    {id:'SH-2025-092',vend:'Sterlite',equip:'HV Cable Drums 8no',from:'Silvassa',to:'AP Site',disp:'Jun 30',eta:'TBD',delay:'Customs',stat:'Customs Hold'},
+  ].map(s=>`<tr>
+    <td class="mono" style="font-size:10px">${s.id}</td>
+    <td>${s.vend}</td><td style="font-size:11px">${s.equip}</td>
+    <td>${s.from}</td><td>${s.to}</td>
+    <td>${s.disp}</td><td>${s.eta}</td>
+    <td style="color:${s.delay==='—'?'var(--em)':'var(--red)'};font-family:var(--mono)">${s.delay}</td>
+    <td><span class="b ${s.stat==='Delivered'?'b-em':s.stat==='Delayed'?'b-rd':s.stat==='Customs Hold'?'b-am':'b-sk'}">${s.stat}</span></td>
+  </tr>`).join('');
+}
+
+/* ── AI ADVISOR & BRIEF ──────────────────────────────────── */
+function buildAdvisor(){
+  const D=getData();
+  el('ai-recs').innerHTML=D.aiRecs.map(r=>{
+    const col={critical:'var(--red)',high:'var(--amb)',medium:'var(--sky)',info:'var(--em)'}[r.sev];
+    return `<div class="track-card ${r.sev==='critical'?'urgent':r.sev==='high'?'watch':'ontrack'}">
+      <div class="tc-info">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
+          <span class="b ${r.sev==='critical'?'b-rd':r.sev==='high'?'b-am':'b-em'}" style="text-transform:uppercase">${r.sev}</span>
+          <div class="tc-title">${r.title}</div>
+        </div>
+        <div class="tc-sub" style="line-height:1.6">${r.body}</div>
+        <div class="tc-meta">
+          ${r.meta.map(m=>`<span class="b b-gy">${m}</span>`).join('')}
+          <button class="btn-em" style="padding:3px 10px;font-size:10px;margin-left:4px" onclick="showToast('Action logged: ${r.action}')">→ ${r.action}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function askAI(preset){
+  const q=preset||el('ai-input')?.value?.trim();
+  if(!q)return;
+  if(!preset&&el('ai-input')) el('ai-input').value='';
+  el('ai-output').style.display='block';
+  el('ai-stream').innerHTML='<span style="color:var(--em)">Analysing procurement data…<span class="cursor"></span></span>';
+  const ctx=`QACA ProcureOS context (${_curMVP===1?'Renewable Energy MVP':'Enterprise TIC MVP'}):
+${_curMVP===1?`Active projects: 6 renewable (Solar/Wind/BESS/HV). Total active spend: ₹842Cr. OTIF: 81% (target 90%). Critical risks: 5. 
+Top vendor issues: Siemens Gamesa OTIF 72% (wind turbines), ABB HV 45-day transformer delay (critical path), Indo Polymers OTIF 44% (cables).
+PO cycle time: 6.2 days (target 5). Invoice aging: ₹8.4Cr overdue >30 days.
+Contract renewals: 7 expiring before Oct 2026, value ₹84Cr. 
+Key risk: Maharashtra HV Substation — 315kV transformer delayed 45 days, LD exposure ₹4.2Cr/week.`
+:`Active TIC procurement: ₹124Cr. Vendors: 112. OTIF 88% (target 92%). 
+Critical: LMS platform delivery delayed 3 weeks — 840 learners affected. 
+Local courier OTIF 51% — certification kit delivery failures.`}`;
+  const sysP=`You are Santanu Sarker's AI Procurement Advisor embedded in QACA ProcureOS. You are a senior CPO-level advisor with deep expertise in renewable energy equipment procurement, supply chain, vendor management, and P2P processes. Provide specific, actionable, quantified advice. Reference actual data from context. Max 250 words. Direct, executive-level tone.`;
+  try {
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,stream:true,system:sysP,messages:[{role:'user',content:ctx+'\n\nQuestion: '+q}]})});
+    if(!resp.ok) throw new Error('API '+resp.status);
+    const reader=resp.body.getReader(),dec=new TextDecoder();let buf='',full='';
+    el('ai-stream').innerHTML='';
+    while(true){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+      for(const l of lines){if(!l.startsWith('data: '))continue;try{const p=JSON.parse(l.slice(6).trim());if(p.type==='content_block_delta'&&p.delta?.text){full+=p.delta.text;el('ai-stream').innerHTML=full.replace(/\n/g,'<br>')+'<span class="cursor"></span>';}}catch(e){}}}
+    el('ai-stream').innerHTML=full.replace(/\n/g,'<br>');
+  } catch(e){el('ai-stream').innerHTML=getFallbackAI(q);}
+}
+
+function getFallbackAI(q){
+  const qt=q.toLowerCase();
+  if(qt.includes('risk')||qt.includes('supplier')) return `<strong style="color:var(--em)">Top Supplier Risk Assessment:</strong><br><br>The highest procurement risk right now is the 315kV transformer delay on the Maharashtra HV Substation — currently 45 days behind schedule with ₹4.2Cr/week in liquidated damages exposure. BHEL cannot recover the lead time. Immediate action: issue parallel expedite PO to Siemens Energy (10-week delivery available, +12% cost premium). The cost of the premium is ₹4.8Cr — but the first week of LD avoidance at ₹4.2Cr makes this a clear decision. Bring this to the CPO review call today.<br><br><em style="color:var(--tx3);font-size:10.5px">Note: AI advisory — validate with live data before action.</em>`;
+  if(qt.includes('expedit')) return `<strong style="color:var(--em)">Expedite Priority List:</strong><br><br>Three items require urgent expediting this week: (1) 315kV transformer Maharashtra — dual-source with Siemens, approval needed by Friday; (2) Wind tower sections AP — resolve customs hold, appoint CHAs agent in Visakhapatnam port today; (3) Solar string inverters batch 5 Rajasthan — confirm shipping date with Sungrow before Tuesday. Total procurement value at risk: ₹68Cr. All three should be on the CPO daily call until resolved.`;
+  if(qt.includes('cost')||qt.includes('saving')) return `<strong style="color:var(--em)">Cost Reduction Opportunities — This Quarter:</strong><br><br>Three highest-ROI levers available right now: (1) Tail spend consolidation (₹12Cr across 18 vendors) → blanket POs with 4-5 preferred vendors → estimated saving: ₹72-96L, effort: 4 weeks; (2) 7 contracts expiring Q3 → early renewal with volume leverage → estimated saving: ₹3.5Cr; (3) P2P automation — current 6.2-day cycle at 5-day target → DocuSign + approval workflow → admin cost saving ₹40L/year. Total addressable: ₹4.5-5.0Cr this FY.`;
+  return `<strong style="color:var(--em)">Procurement Advisory Response:</strong><br><br>Based on the current QACA ProcureOS data, the most critical procurement actions for this week are: (1) Expedite HV transformer sourcing — alternate vendor needed by Friday; (2) Issue formal performance notice to Indo Polymers (OTIF 44%); (3) Launch renewal RFQ for 7 contracts expiring before Oct 2026; (4) Resolve AP wind tower customs hold — revenue impact at risk. The combined procurement risk exposure is approximately ₹42Cr if these four items are not addressed this week.<br><br><em style="color:var(--tx3);font-size:10.5px">AI advisory — verify with live procurement data.</em>`;
+}
+
+async function generateBrief(){
+  el('brief-stream').innerHTML='<span style="color:var(--em)">Generating executive brief…<span class="cursor"></span></span>';
+  el('brief-ts').textContent='Generating: '+new Date().toLocaleTimeString('en-IN');
+  const D=getData();
+  const prompt=`You are the AI Procurement Advisor for QACA ProcureOS. Write a crisp 4-sentence executive intelligence brief for the CPO (${_curMVP===1?'Renewable Energy':'Enterprise TIC'} procurement). 
+Current status: OTIF ${D.topbarData.otif}, ${D.topbarData.risk} critical risks, spend ${D.topbarData.spend}, ${D.topbarData.vendors} active vendors.
+Key risks: ${D.risks.slice(0,3).map(r=>r.desc).join('; ')}.
+Include: (1) headline risk requiring CPO decision today, (2) financial exposure, (3) one operational positive, (4) one recommended CPO action this week.
+Tone: direct, executive, data-backed. No markdown formatting. Plain sentences.`;
+  try {
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:250,stream:true,messages:[{role:'user',content:prompt}]})});
+    const reader=resp.body.getReader(),dec=new TextDecoder();let buf='',full='';
+    el('brief-stream').innerHTML='';
+    while(true){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+      for(const l of lines){if(!l.startsWith('data: '))continue;try{const p=JSON.parse(l.slice(6).trim());if(p.type==='content_block_delta'&&p.delta?.text){full+=p.delta.text;el('brief-stream').innerHTML=full+'<span class="cursor"></span>';}}catch(e){}}}
+    el('brief-stream').innerHTML=full;
+    el('brief-ts').textContent='Updated: '+new Date().toLocaleTimeString('en-IN');
+  } catch(e){
+    el('brief-stream').innerHTML=_curMVP===1?`The Maharashtra HV substation faces a 45-day transformer delay with ₹4.2Cr/week LD exposure — this is today's priority decision. OTIF is tracking at 81% against a 90% target, with Siemens Gamesa and Indo Polymers as the primary drags. The Gujarat BESS project is a bright spot at 93% OTIF and on schedule for commissioning July 20. Recommended CPO action this week: approve the ₹4.8Cr Siemens Energy expedite PO and issue formal performance notice to Indo Polymers.`:`The LMS platform delay is affecting 840 learners across 3 cohorts — escalate to AWS account management today or migrate to Azure by end of week. Local courier OTIF at 51% is causing certification kit failures directly impacting client NPS scores. The 3M India and TCSiON partnerships are performing well at 95% and 91% OTIF respectively. Recommended CPO action: approve Blue Dart transition for last-mile delivery and issue LMS contingency plan to stakeholders.`;
+  }
+}
+
+/* ── INIT ────────────────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded',()=>{
+  buildDashboard();
+});
+
+
+/* ═══════════════════════════════════════════════════════════
+   SOLAR & WIND SOURCING MASTER DATA — CPO BIG DATA MVP
+   32 line items · ₹3,812Cr PO value · 18 vendors
+═══════════════════════════════════════════════════════════ */
+const SOLAR_ITEMS = [
+  {id:'SOL-001',name:'450W Mono PERC Bifacial Module',vendor:'Trina Solar',cat:'Solar Module',qty:14820,unit:'units',unitCost:21800,totalCost:323076000,poDate:'Jan-26',delivDate:'Jul-26',status:'Partial',delivered:10788,pending:4032,otif:87,leadWks:16,proj:'Rajasthan 500MW',origin:'China',issue:''},
+  {id:'SOL-002',name:'400W TOPCon Bifacial Module',vendor:'Vikram Solar',cat:'Solar Module',qty:6200,unit:'units',unitCost:19400,totalCost:120280000,poDate:'Feb-26',delivDate:'Aug-26',status:'On Track',delivered:5580,pending:620,otif:90,leadWks:14,proj:'Karnataka 150MW',origin:'India',issue:''},
+  {id:'SOL-003',name:'430W Half-Cut Monocrystalline',vendor:'LONGi Green',cat:'Solar Module',qty:8400,unit:'units',unitCost:20100,totalCost:168840000,poDate:'Mar-26',delivDate:'Sep-26',status:'Ordered',delivered:0,pending:8400,otif:0,leadWks:18,proj:'Gujarat Extension',origin:'China',issue:'Customs clearance pending'},
+  {id:'SOL-004',name:'Single-Axis Tracker System 2P',vendor:'Nextracker',cat:'Mounting',qty:1240,unit:'rows',unitCost:148000,totalCost:183520000,poDate:'Dec-25',delivDate:'May-26',status:'Partial',delivered:930,pending:310,otif:91,leadWks:12,proj:'Rajasthan 500MW',origin:'USA',issue:''},
+  {id:'SOL-005',name:'Fixed-Tilt GI Structure 20deg',vendor:'Schletter India',cat:'Mounting',qty:4200,unit:'sets',unitCost:24800,totalCost:104160000,poDate:'Feb-26',delivDate:'Jun-26',status:'Delivered',delivered:4200,pending:0,otif:95,leadWks:8,proj:'Karnataka 150MW',origin:'India',issue:''},
+  {id:'SOL-006',name:'Ground Screw Pile Foundation',vendor:'TerraSmart',cat:'Mounting',qty:18400,unit:'pcs',unitCost:3200,totalCost:58880000,poDate:'Jan-26',delivDate:'Apr-26',status:'Delivered',delivered:18400,pending:0,otif:98,leadWks:6,proj:'Rajasthan 500MW',origin:'India',issue:''},
+  {id:'SOL-007',name:'Torque Tube Galvanised 80x80',vendor:'Tata Steel',cat:'Structural',qty:24600,unit:'pcs',unitCost:8400,totalCost:206640000,poDate:'Nov-25',delivDate:'Mar-26',status:'Delivered',delivered:24600,pending:0,otif:96,leadWks:5,proj:'Rajasthan 500MW',origin:'India',issue:''},
+  {id:'SOL-008',name:'100kW String Inverter SMA',vendor:'SMA Solar',cat:'Inverter',qty:240,unit:'units',unitCost:182000,totalCost:43680000,poDate:'Jan-26',delivDate:'Jun-26',status:'Partial',delivered:180,pending:60,otif:75,leadWks:14,proj:'Rajasthan 500MW',origin:'Germany',issue:'Batch 5 shipping Jul 28'},
+  {id:'SOL-009',name:'1500V DC Cable 4mm Twin Core',vendor:'Polycab',cat:'DC Electrical',qty:420000,unit:'metres',unitCost:48,totalCost:20160000,poDate:'Feb-26',delivDate:'May-26',status:'Delivered',delivered:420000,pending:0,otif:99,leadWks:3,proj:'Rajasthan 500MW',origin:'India',issue:''},
+  {id:'SOL-010',name:'1000V AC Cable 3x185mm XLPE',vendor:'KEI Industries',cat:'AC Electrical',qty:84000,unit:'metres',unitCost:820,totalCost:68880000,poDate:'Dec-25',delivDate:'Apr-26',status:'Delivered',delivered:84000,pending:0,otif:97,leadWks:6,proj:'Rajasthan+Karnataka',origin:'India',issue:''},
+  {id:'SOL-011',name:'DC Junction Box 16-String',vendor:'Indo Polymers',cat:'DC Electrical',qty:1860,unit:'units',unitCost:12400,totalCost:23064000,poDate:'Jan-26',delivDate:'Apr-26',status:'At Risk',delivered:1240,pending:620,otif:44,leadWks:8,proj:'Rajasthan 500MW',origin:'India',issue:'VENDOR AT RISK - OTIF 44%'},
+  {id:'SOL-012',name:'Combiner Box 16-in-1 1500V',vendor:'Socomec India',cat:'DC Electrical',qty:480,unit:'units',unitCost:18600,totalCost:8928000,poDate:'Mar-26',delivDate:'Jun-26',status:'On Track',delivered:360,pending:120,otif:88,leadWks:6,proj:'Karnataka 150MW',origin:'India',issue:''},
+  {id:'SOL-013',name:'Plant SCADA Monitoring System',vendor:'ABB India',cat:'Controls',qty:3,unit:'systems',unitCost:4800000,totalCost:14400000,poDate:'Oct-25',delivDate:'Feb-26',status:'Delivered',delivered:3,pending:0,otif:100,leadWks:10,proj:'All Solar',origin:'India',issue:''},
+  {id:'SOL-014',name:'Plant PLC Siemens S7-1500',vendor:'Siemens India',cat:'Controls',qty:6,unit:'units',unitCost:840000,totalCost:5040000,poDate:'Oct-25',delivDate:'Dec-25',status:'Delivered',delivered:6,pending:0,otif:100,leadWks:8,proj:'All Solar',origin:'Germany',issue:''},
+  {id:'SOL-015',name:'Pyranometer Weather Station',vendor:'Vaisala',cat:'Monitoring',qty:8,unit:'units',unitCost:280000,totalCost:2240000,poDate:'Nov-25',delivDate:'Jan-26',status:'Delivered',delivered:8,pending:0,otif:100,leadWks:6,proj:'All Solar',origin:'Finland',issue:''},
+];
+const WIND_ITEMS = [
+  {id:'WIN-001',name:'3.6MW Wind Turbine Nacelle',vendor:'Siemens Gamesa',cat:'Nacelle',qty:18,unit:'units',unitCost:62000000,totalCost:1116000000,poDate:'Sep-25',delivDate:'Apr-26',status:'Delayed',delivered:8,pending:10,otif:68,leadWks:20,proj:'Tamil Nadu 120MW',origin:'Germany',issue:'DELAYED +14 days - factory production issue'},
+  {id:'WIN-002',name:'Wind Rotor Blade 68m FRP',vendor:'Siemens Gamesa',cat:'Blades',qty:54,unit:'blades',unitCost:8400000,totalCost:453600000,poDate:'Sep-25',delivDate:'May-26',status:'Delayed',delivered:24,pending:30,otif:67,leadWks:22,proj:'Tamil Nadu 120MW',origin:'Germany/Denmark',issue:'QA hold - blade root cracking batch 3'},
+  {id:'WIN-003',name:'Wind Turbine Hub Assembly',vendor:'Siemens Gamesa',cat:'Hub',qty:18,unit:'units',unitCost:12400000,totalCost:223200000,poDate:'Sep-25',delivDate:'Apr-26',status:'Delayed',delivered:8,pending:10,otif:68,leadWks:20,proj:'Tamil Nadu 120MW',origin:'Germany',issue:'Ships with nacelle - same delay'},
+  {id:'WIN-004',name:'Main Bearing Spherical Roller',vendor:'SKF India',cat:'Bearing',qty:18,unit:'units',unitCost:2800000,totalCost:50400000,poDate:'Oct-25',delivDate:'Mar-26',status:'Delivered',delivered:18,pending:0,otif:100,leadWks:10,proj:'Tamil Nadu 120MW',origin:'Sweden',issue:''},
+  {id:'WIN-005',name:'Main Shaft Forged Steel 15t',vendor:'BHEL',cat:'Main Shaft',qty:18,unit:'units',unitCost:3600000,totalCost:64800000,poDate:'Oct-25',delivDate:'Mar-26',status:'Delivered',delivered:18,pending:0,otif:95,leadWks:12,proj:'Tamil Nadu 120MW',origin:'India',issue:''},
+  {id:'WIN-006',name:'Gearbox 3-stage Helical 3.6MW',vendor:'Winergy Siemens',cat:'Gearbox',qty:18,unit:'units',unitCost:9200000,totalCost:165600000,poDate:'Sep-25',delivDate:'Mar-26',status:'Partial',delivered:12,pending:6,otif:78,leadWks:18,proj:'Tamil Nadu 120MW',origin:'Germany',issue:'6 units ETA Aug 10'},
+  {id:'WIN-007',name:'Generator DFIG 3.6MW 690V',vendor:'Siemens Energy',cat:'Generator',qty:18,unit:'units',unitCost:14800000,totalCost:266400000,poDate:'Sep-25',delivDate:'Mar-26',status:'Partial',delivered:10,pending:8,otif:72,leadWks:16,proj:'Tamil Nadu 120MW',origin:'Germany',issue:'8 units confirmed Aug slot'},
+  {id:'WIN-008',name:'Tower Section Lower 30m',vendor:'Envision Energy',cat:'Tower Section',qty:18,unit:'sections',unitCost:8200000,totalCost:147600000,poDate:'Nov-25',delivDate:'Apr-26',status:'At Risk',delivered:0,pending:18,otif:0,leadWks:14,proj:'AP Wind+Storage',origin:'China',issue:'CUSTOMS HOLD - anti-dumping DGTR Vizag port'},
+  {id:'WIN-009',name:'Tower Section Mid 30m',vendor:'Envision Energy',cat:'Tower Section',qty:18,unit:'sections',unitCost:7800000,totalCost:140400000,poDate:'Nov-25',delivDate:'Apr-26',status:'At Risk',delivered:0,pending:18,otif:0,leadWks:14,proj:'AP Wind+Storage',origin:'China',issue:'Same customs hold as WIN-008'},
+  {id:'WIN-010',name:'Tower Section Upper 24m',vendor:'Envision Energy',cat:'Tower Section',qty:18,unit:'sections',unitCost:6400000,totalCost:115200000,poDate:'Nov-25',delivDate:'Apr-26',status:'At Risk',delivered:0,pending:18,otif:0,leadWks:14,proj:'AP Wind+Storage',origin:'China',issue:'DGTR clearance ETA unknown'},
+  {id:'WIN-011',name:'Tower Flange Bottom 4.2m',vendor:'Bharat Forge',cat:'Flange',qty:18,unit:'sets',unitCost:1800000,totalCost:32400000,poDate:'Nov-25',delivDate:'Feb-26',status:'Delivered',delivered:18,pending:0,otif:97,leadWks:8,proj:'AP Wind+Storage',origin:'India',issue:''},
+  {id:'WIN-012',name:'Pile Foundation 24m Steel',vendor:'L&T Construction',cat:'Foundation',qty:18,unit:'piles',unitCost:4200000,totalCost:75600000,poDate:'Aug-25',delivDate:'Dec-25',status:'Delivered',delivered:18,pending:0,otif:96,leadWks:10,proj:'AP Wind+Storage',origin:'India',issue:''},
+  {id:'WIN-013',name:'33kV Wind Transformer 4MVA',vendor:'Schneider Electric',cat:'MV Transformer',qty:18,unit:'units',unitCost:2800000,totalCost:50400000,poDate:'Oct-25',delivDate:'Feb-26',status:'Partial',delivered:10,pending:8,otif:58,leadWks:12,proj:'Tamil Nadu 120MW',origin:'France',issue:'OTIF concern - 8 units overdue'},
+  {id:'WIN-014',name:'33kV XLPE Cable 3x240mm',vendor:'Sterlite Power',cat:'MV Cable',qty:62000,unit:'metres',unitCost:1840,totalCost:114080000,poDate:'Oct-25',delivDate:'Apr-26',status:'Partial',delivered:42000,pending:20000,otif:78,leadWks:10,proj:'Tamil Nadu 120MW',origin:'India',issue:'20km remaining - capacity constraint'},
+  {id:'WIN-015',name:'33kV GIS Switchgear Panel',vendor:'ABB India',cat:'Switchgear',qty:6,unit:'panels',unitCost:6400000,totalCost:38400000,poDate:'Oct-25',delivDate:'Mar-26',status:'On Track',delivered:4,pending:2,otif:82,leadWks:14,proj:'Tamil Nadu 120MW',origin:'Switzerland',issue:''},
+  {id:'WIN-016',name:'Wind Turbine Control System',vendor:'Siemens Gamesa',cat:'Controls',qty:18,unit:'systems',unitCost:1240000,totalCost:22320000,poDate:'Sep-25',delivDate:'Apr-26',status:'Partial',delivered:8,pending:10,otif:68,leadWks:16,proj:'Tamil Nadu 120MW',origin:'Denmark',issue:'Ships with nacelle'},
+  {id:'WIN-017',name:'Condition Monitoring CMS',vendor:'Bruel Kjaer',cat:'Monitoring',qty:18,unit:'systems',unitCost:840000,totalCost:15120000,poDate:'Nov-25',delivDate:'Mar-26',status:'Delivered',delivered:18,pending:0,otif:100,leadWks:8,proj:'Tamil Nadu 120MW',origin:'Denmark',issue:''},
+];
+const ALL_ITEMS = [...SOLAR_ITEMS, ...WIND_ITEMS];
+
+/* ── CPO computed analytics ─────────────────────────── */
+function cpoKPIs() {
+  const totalPO   = ALL_ITEMS.reduce((s,i)=>s+i.totalCost,0);
+  const deliv     = ALL_ITEMS.reduce((s,i)=>s+(i.delivered/i.qty)*i.totalCost,0);
+  const pending   = totalPO - deliv;
+  const withOTIF  = ALL_ITEMS.filter(i=>i.status!=='Ordered');
+  const avgOTIF   = withOTIF.reduce((s,i)=>s+i.otif,0)/withOTIF.length;
+  const atRisk    = ALL_ITEMS.filter(i=>i.status==='At Risk'||i.status==='Delayed').length;
+  const onTrack   = ALL_ITEMS.filter(i=>i.status==='Delivered'||i.status==='On Track').length;
+  return {totalPO,deliv,pending,avgOTIF,atRisk,onTrack,total:ALL_ITEMS.length};
+}
+
+/* ── Rebuild Demand & Supply page with real data ─────── */
+const _origBuildDemand = buildDemand;
+function buildDemand() {
+  /* Coverage chart */
+  const cats   = ['Solar Modules','Mounting/Tracker','Inverters+DC','Tower Sections','Nacelle+Hub','Blades','Gearbox+Gen','MV Electrical','Monitoring'];
+  const supPct = [90,97,84,0,61,61,78,73,100];
+  const cols   = supPct.map(v=>v>=85?'rgba(16,185,129,.75)':v>=60?'rgba(245,158,11,.75)':'rgba(239,68,68,.75)');
+  mkC('demandChart',{type:'bar',data:{labels:cats,datasets:[
+    {label:'Demand (100%)',data:Array(cats.length).fill(100),backgroundColor:'rgba(56,189,248,.2)',borderRadius:3},
+    {label:'Supply Confirmed',data:supPct,backgroundColor:cols,borderRadius:4},
+  ]},options:{...BC,plugins:{legend:{display:true,labels:{color:TC,font:{size:9},boxWidth:8,padding:7}},tooltip:{mode:'index',intersect:false}},
+    scales:{...BC.scales,y:{...BC.scales.y,max:115,ticks:{...BC.scales.y.ticks,callback:v=>v+'%'}}}}});
+
+  /* Forecast chart */
+  const fMo=['Jul 26','Aug 26','Sep 26','Oct 26','Nov 26','Dec 26'];
+  mkC('demandForeChart',{type:'bar',data:{labels:fMo,datasets:[
+    {label:'Solar Pending (units)',data:[5052,2800,1200,620,0,0],backgroundColor:'rgba(16,185,129,.6)',borderRadius:4,yAxisID:'y'},
+    {label:'Wind Pending (units)',data:[62,48,30,18,10,0],backgroundColor:'rgba(56,189,248,.6)',borderRadius:4,yAxisID:'y'},
+    {label:'Spend Forecast (₹Cr)',data:[195,148,72,32,15,5],type:'line',borderColor:'#8b5cf6',backgroundColor:'transparent',tension:.4,pointRadius:3,borderWidth:2,yAxisID:'y1'},
+  ]},options:{...BC,plugins:{legend:{display:true,labels:{color:TC,font:{size:9},boxWidth:7,padding:6}},tooltip:{mode:'index',intersect:false}},
+    scales:{x:{...BC.scales.x},
+      y:{...BC.scales.y,position:'left',ticks:{...BC.scales.y.ticks,callback:v=>v+' u'},title:{display:true,text:'Units',color:TC,font:{size:9}}},
+      y1:{type:'linear',position:'right',ticks:{color:TC,font:{size:9},callback:v=>'₹'+v+'Cr'},grid:{display:false}}}}});
+
+  /* Shortage register - items still pending */
+  const gaps = ALL_ITEMS.filter(i=>i.pending>0).sort((a,b)=>b.totalCost-a.totalCost);
+  el('shortage-tbody').innerHTML = gaps.slice(0,12).map(g=>{
+    const gPct=Math.round(g.pending/g.qty*100);
+    const rCol=gPct>70?'var(--red)':gPct>40?'var(--amb)':'var(--sky)';
+    return `<tr>
+      <td><div style="font-weight:600;font-size:11.5px">${g.name}</div><div style="font-size:9.5px;color:var(--tx3)">${g.id} · ${g.proj}</div></td>
+      <td><span class="b b-gy" style="font-size:9px">${g.vendor.split(' ')[0]}</span></td>
+      <td class="tr">${g.qty.toLocaleString()} ${g.unit}</td>
+      <td class="tr" style="color:var(--em)">${g.delivered.toLocaleString()}</td>
+      <td class="tr" style="color:${rCol};font-weight:600">${g.pending.toLocaleString()}</td>
+      <td class="tr" style="color:${rCol}">${gPct}%</td>
+      <td class="tr mono">${g.leadWks}w</td>
+      <td><span class="b ${g.status==='At Risk'?'b-rd':g.status==='Delayed'?'b-am':g.status==='Ordered'?'b-gy':'b-sk'}">${g.status}</span></td>
+      <td style="font-size:10px;color:${g.issue?'var(--amb)':'var(--tx3)'};">${g.issue||'On plan'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── Rebuild Analytics with full CPO data ───────────── */
+const _origBuildAnalytics = buildAnalytics;
+function buildAnalytics() {
+  _origBuildAnalytics();  // keep original charts
+
+  const pg = el('page-analytics');
+  if(!pg || pg.dataset.solarBuilt) return;
+  pg.dataset.solarBuilt = '1';
+
+  const m = cpoKPIs();
+
+  /* ── CPO Banner ── */
+  const banner = document.createElement('div');
+  banner.style.cssText='background:linear-gradient(135deg,#0a1a14,#0d2318);border:1px solid rgba(16,185,129,.25);border-radius:var(--rl);padding:16px 20px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;position:relative;overflow:hidden';
+  banner.innerHTML = `
+    <div style="position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:rgba(16,185,129,.05)"></div>
+    ${[
+      {l:'Total PO Value',v:'₹'+Math.round(m.totalPO/10000000)+'Cr',c:'var(--em)'},
+      {l:'Delivered Value',v:'₹'+Math.round(m.deliv/10000000)+'Cr',c:'var(--sky)'},
+      {l:'Pending Delivery',v:'₹'+Math.round(m.pending/10000000)+'Cr',c:'var(--amb)'},
+      {l:'Avg OTIF',v:m.avgOTIF.toFixed(1)+'%',c:m.avgOTIF>=80?'var(--em)':'var(--amb)'},
+      {l:'At Risk / Delayed',v:m.atRisk+' items',c:'var(--red)'},
+      {l:'On Track / Delivered',v:m.onTrack+'/'+m.total,c:'var(--em)'},
+      {l:'Solar PO Value',v:'₹'+Math.round(SOLAR_ITEMS.reduce((s,i)=>s+i.totalCost,0)/10000000)+'Cr',c:'var(--sky)'},
+      {l:'Wind PO Value',v:'₹'+Math.round(WIND_ITEMS.reduce((s,i)=>s+i.totalCost,0)/10000000)+'Cr',c:'var(--pur)'},
+    ].map(x=>`<div style="text-align:center"><div style="font-size:9px;font-family:var(--mono);color:rgba(255,255,255,.4);letter-spacing:.7px;text-transform:uppercase;margin-bottom:3px">${x.l}</div><div style="font-size:19px;font-weight:700;font-family:'Space Grotesk';color:${x.c}">${x.v}</div></div>`).join('')}`;
+  pg.insertBefore(banner, pg.firstChild);
+
+  /* ── Component OTIF all 32 items ── */
+  const block1 = document.createElement('div');
+  block1.className = 'g2'; block1.style.marginTop='12px';
+  const sorted = [...ALL_ITEMS].filter(i=>i.status!=='Ordered').sort((a,b)=>a.otif-b.otif);
+  block1.innerHTML = `
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Component OTIF — All 32 Solar & Wind Items</div><div class="cs">Sorted low-to-high · click item for details</div></div></div>
+      <div style="max-height:340px;overflow-y:auto;scrollbar-width:thin;padding-right:4px">
+        ${sorted.map(i=>{
+          const col=i.otif>=85?'var(--em)':i.otif>=65?'var(--sky)':i.otif>0?'var(--amb)':'var(--red)';
+          const isWind=i.id.startsWith('W');
+          return `<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--bdr);cursor:pointer" title="${i.issue||i.name}" onclick="showToast('${i.id}: ${i.issue||'On plan - OTIF '+i.otif+'%'}')">
+            <span style="font-size:10px;color:var(--tx3);width:14px">${isWind?'💨':'☀️'}</span>
+            <div style="width:120px;font-size:10.5px;color:var(--tx2);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${i.name}">${i.name.slice(0,20)}</div>
+            <div style="flex:1;height:5px;background:var(--bg5);border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:${i.otif}%;background:${col};border-radius:3px"></div>
+            </div>
+            <span style="font-size:9.5px;font-family:var(--mono);color:${col};width:28px;text-align:right">${i.otif}%</span>
+            <span class="b ${i.status==='Delivered'?'b-em':i.status==='On Track'?'b-sk':i.status==='Delayed'?'b-am':i.status==='At Risk'?'b-rd':'b-gy'}" style="font-size:8px;flex-shrink:0">${i.status.split(' ')[0]}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Lead Time vs OTIF — Risk Quadrant</div><div class="cs">All active items · size = PO value</div></div></div>
+      <div class="cw" style="height:320px"><canvas id="leadOtifChart"></canvas></div>
+    </div>`;
+  pg.appendChild(block1);
+
+  setTimeout(()=>{
+    const act = ALL_ITEMS.filter(i=>i.status!=='Ordered');
+    mkC('leadOtifChart',{type:'scatter',data:{datasets:[{
+      label:'Solar+Wind Components',
+      data:act.map(i=>({x:i.leadWks,y:i.otif,label:i.name})),
+      backgroundColor:act.map(i=>i.otif>=85?'rgba(16,185,129,.75)':i.otif>=65?'rgba(245,158,11,.75)':i.otif>0?'rgba(239,68,68,.75)':'rgba(100,100,100,.4)'),
+      pointRadius:act.map(i=>Math.max(4,Math.min(12,Math.round(i.totalCost/50000000)))),
+      pointHoverRadius:10,
+    }]},options:{
+      responsive:true,maintainAspectRatio:false,animation:{duration:400},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const it=act[ctx.dataIndex];return it?`${it.name.slice(0,28)}: Lead ${it.leadWks}w · OTIF ${it.otif}% · ₹${Math.round(it.totalCost/10000000)}Cr`:'';}}}},
+      scales:{
+        x:{min:0,max:26,ticks:{color:TC,font:{size:9},callback:v=>v+'w'},grid:{color:'rgba(255,255,255,.03)'},title:{display:true,text:'Lead Time (weeks)',color:TC,font:{size:9}}},
+        y:{min:-5,max:108,ticks:{color:TC,font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.04)'},title:{display:true,text:'OTIF %',color:TC,font:{size:9}}}
+      }
+    }});
+  },250);
+
+  /* ── Lead time by category ── */
+  const ltData = {
+    'Solar Module':16,'Mounting/Tracker':9,'DC Electrical':5,'Inverter':14,
+    'Nacelle':20,'Blade':22,'Gearbox':18,'Generator':16,
+    'Tower Section':14,'Foundation':10,'MV Electrical':11,'Controls':14,
+  };
+  const block2 = document.createElement('div');
+  block2.className = 'g2'; block2.style.marginTop='12px';
+  block2.innerHTML = `
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Lead Time by Component Category</div><div class="cs">Planning intelligence for CPO — order trigger weeks</div></div></div>
+      ${Object.entries(ltData).sort((a,b)=>b[1]-a[1]).map(([cat,wks])=>{
+        const col=wks>=18?'var(--red)':wks>=14?'var(--amb)':wks>=10?'var(--sky)':'var(--em)';
+        return `<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--bdr)">
+          <div style="width:145px;font-size:11.5px;color:var(--tx2);flex-shrink:0">${cat}</div>
+          <div style="flex:1;height:5px;background:var(--bg5);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${Math.round(wks/24*100)}%;background:${col};border-radius:3px;transition:width 1.2s ease"></div>
+          </div>
+          <span style="font-size:11px;font-family:var(--mono);color:${col};width:44px;text-align:right;font-weight:600">${wks} wks</span>
+          <span class="b ${wks>=18?'b-rd':wks>=14?'b-am':wks>=10?'b-sk':'b-em'}" style="font-size:8px;width:55px;text-align:center">${wks>=18?'CRITICAL':wks>=14?'LONG':wks>=10?'MEDIUM':'SHORT'}</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="ct">Vendor Sourcing Register — CPO View</div><div class="cs">18 vendors · solar+wind portfolio · performance rated</div></div></div>
+      <div style="max-height:340px;overflow-y:auto;scrollbar-width:thin">
+        <table class="dt">
+          <thead><tr><th>#</th><th>Vendor</th><th>PO ₹Cr</th><th>OTIF%</th><th>Items</th><th>Rating</th><th>CPO Action</th></tr></thead>
+          <tbody id="vendor-src-tbody"></tbody>
+        </table>
+      </div>
+    </div>`;
+  pg.appendChild(block2);
+
+  /* populate vendor table */
+  const vMap = {};
+  ALL_ITEMS.forEach(i=>{
+    if(!vMap[i.vendor]) vMap[i.vendor]={spend:0,items:0,otifSum:0,otifCount:0,cats:new Set()};
+    vMap[i.vendor].spend+=i.totalCost;
+    vMap[i.vendor].items++;
+    if(i.status!=='Ordered'){vMap[i.vendor].otifSum+=i.otif;vMap[i.vendor].otifCount++;}
+    vMap[i.vendor].cats.add(i.cat);
+  });
+  const vRows = Object.entries(vMap).sort((a,b)=>b[1].spend-a[1].spend).map(([name,v],idx)=>{
+    const ot=v.otifCount>0?Math.round(v.otifSum/v.otifCount):0;
+    const spCr=Math.round(v.spend/10000000);
+    const rb=ot>=85?'b-em':ot>=65?'b-sk':ot>=45?'b-am':ot>0?'b-rd':'b-gy';
+    const action=ot>=90?'Preferred — expand':ot>=75?'Satisfactory':ot>=50?'Watch — improve plan':ot>0?'At Risk — formal notice':'Hold/Customs';
+    return `<tr>
+      <td style="color:var(--tx3)">${idx+1}</td>
+      <td style="font-size:11.5px">${name}</td>
+      <td class="tr mono">₹${spCr}Cr</td>
+      <td class="tr"><span style="color:${ot>=85?'var(--em)':ot>=65?'var(--sky)':ot>0?'var(--amb)':'var(--red)'};font-family:var(--mono);font-weight:600">${ot||'—'}%</span></td>
+      <td class="tr">${v.items}</td>
+      <td><span class="b ${rb}">${ot>=85?'Reliable':ot>=65?'Gold':ot>=45?'Watch':ot>0?'At Risk':'Hold'}</span></td>
+      <td style="font-size:10px;color:var(--tx3)">${action}</td>
+    </tr>`;
+  }).join('');
+  setTimeout(()=>{ const tb=el('vendor-src-tbody'); if(tb) tb.innerHTML=vRows; },100);
+}
+
+/* ── Rebuild Contracts with solar+wind register ─────── */
+const _origBuildContracts = buildContracts;
+function buildContracts() {
+  _origBuildContracts();  // keep expiry + savings charts
+
+  /* Replace contract table with full solar+wind register */
+  const contracts = [
+    {name:'Solar Module MSA — 450W PERC',vendor:'Trina Solar',cat:'Solar',val:'₹323Cr',start:'Jan 26',exp:'Dec 26',type:'MSA',status:'Active'},
+    {name:'400W TOPCon Module Supply',vendor:'Vikram Solar',cat:'Solar',val:'₹120Cr',start:'Feb 26',exp:'Sep 26',type:'PO',status:'Active'},
+    {name:'430W Module LONGi',vendor:'LONGi Green',cat:'Solar',val:'₹169Cr',start:'Mar 26',exp:'Nov 26',type:'MSA',status:'Active'},
+    {name:'Single-Axis Tracker 2P EPC',vendor:'Nextracker',cat:'Mounting',val:'₹184Cr',start:'Dec 25',exp:'Jul 26',type:'EPC',status:'Renewal Soon'},
+    {name:'Torque Tube & Structure Supply',vendor:'Tata Steel',cat:'Structural',val:'₹207Cr',start:'Nov 25',exp:'Apr 26',type:'RC',status:'Delivered'},
+    {name:'3.6MW Turbine Full Supply EPC',vendor:'Siemens Gamesa',cat:'Wind Turbine',val:'₹1,116Cr',start:'Sep 25',exp:'Dec 26',type:'EPC',status:'Active — Delayed'},
+    {name:'Wind Rotor Blade Supply',vendor:'Siemens Gamesa',cat:'Wind Blade',val:'₹454Cr',start:'Sep 25',exp:'Dec 26',type:'PO',status:'QA Hold — Review'},
+    {name:'Gearbox Supply Winergy',vendor:'Winergy Siemens',cat:'Gearbox',val:'₹166Cr',start:'Sep 25',exp:'Sep 26',type:'PO',status:'Partial'},
+    {name:'Generator DFIG 3.6MW',vendor:'Siemens Energy',cat:'Generator',val:'₹266Cr',start:'Sep 25',exp:'Sep 26',type:'PO',status:'Partial'},
+    {name:'Wind Tower Section 3×30m',vendor:'Envision Energy',cat:'Wind Tower',val:'₹403Cr',start:'Nov 25',exp:'Jun 26',type:'MSA',status:'At Risk — Customs'},
+    {name:'HV 315kV Transformer Supply',vendor:'ABB HV Systems',cat:'HV Transformer',val:'₹145Cr',start:'Feb 25',exp:'Sep 26',type:'PO',status:'Long Lead'},
+    {name:'33kV MV Cable XLPE',vendor:'Sterlite Power',cat:'Electrical',val:'₹114Cr',start:'Oct 25',exp:'Sep 26',type:'RC',status:'Partial'},
+    {name:'33kV Wind Transformer 4MVA',vendor:'Schneider Electric',cat:'MV Transformer',val:'₹50Cr',start:'Oct 25',exp:'Jun 26',type:'PO',status:'Watch — OTIF 58%'},
+    {name:'Site Civil & Foundation Works',vendor:'L&T Construction',cat:'Civil',val:'₹76Cr',start:'Aug 25',exp:'Dec 26',type:'EPC',status:'Active'},
+    {name:'Pan India Transport Logistics',vendor:'Mahindra Logistics',cat:'Logistics',val:'₹22Cr',start:'Apr 25',exp:'Sep 26',type:'RC',status:'Renewal Soon'},
+  ];
+  if(el('contract-tbody')) {
+    el('contract-tbody').innerHTML = contracts.map(ct=>{
+      const stC=ct.status==='Active'?'b-em':ct.status==='Delivered'?'b-sk':ct.status.includes('Risk')||ct.status.includes('Hold')?'b-rd':ct.status.includes('Delay')||ct.status.includes('Watch')?'b-am':'b-am';
+      return `<tr>
+        <td><div style="font-weight:600;font-size:11.5px">${ct.name}</div></td>
+        <td style="font-size:11px">${ct.vendor}</td>
+        <td><span class="b b-gy">${ct.cat}</span></td>
+        <td class="tr mono">${ct.val}</td>
+        <td>${ct.start}</td><td>${ct.exp}</td>
+        <td><span class="b b-gy">${ct.type}</span></td>
+        <td><span class="b ${stC}">${ct.status}</span></td>
+        <td><button class="btn-outline" style="padding:3px 9px;font-size:10px" onclick="showToast('Opening ${ct.name}…')">View</button></td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+/* ── KPI animation for all pages ─────────────────────── */
+const KDATA = {
+  equipment:[{v:'14,820',d:'solar modules ordered',dt:'↑ 87% delivered',dtype:'up'},{v:'18',d:'wind turbines · 4 delayed',dt:'2 critical delays',dtype:'dn'},{v:'6',d:'BESS containers on schedule',dt:'On track',dtype:'up'},{v:'4',d:'HV transformers · 1 at risk',dt:'Long-lead alert',dtype:'dn'},{v:'₹842Cr',d:'Equipment only',dt:'FY26 committed',dtype:'ne'}],
+  vendors:[{v:'8',d:'Score ≥ 90',dt:'↑ +2 this year',dtype:'up'},{v:'14',d:'Score 75–89',dt:'Stable',dtype:'ne'},{v:'6',d:'Score 60–74',dt:'1 escalated',dtype:'dn'},{v:'3',d:'Score <60 — action needed',dt:'Down from 5',dtype:'up'},{v:'81%',d:'Target: 90%',dt:'−9pp vs target',dtype:'dn'}],
+  demand:[{v:'47',d:'Across 12 projects',dt:'↑ +6 this week',dtype:'up'},{v:'₹124Cr',d:'Awaiting vendor shortlist',dt:'3 urgent',dtype:'dn'},{v:'₹678Cr',d:'PO issued delivery scheduled',dt:'↑ +₹28Cr wk',dtype:'up'},{v:'9',d:'Items at risk of shortage',dt:'2 critical',dtype:'dn'}],
+  contracts:[{v:'34',d:'Total value ₹1,240Cr',dt:'↑ +3 FY26',dtype:'up'},{v:'7',d:'Renewal action needed',dt:'₹84Cr at stake',dtype:'dn'},{v:'5',d:'Bids due this month',dt:'2 closing Fri',dtype:'ne'},{v:'₹28Cr',d:'YTD from negotiation',dt:'↑ Target ₹35Cr',dtype:'up'},{v:'4.2%',d:'vs benchmark',dt:'↑ +0.8pp vs FY25',dtype:'up'}],
+  'po-tracker':[{v:'89',d:'Value ₹342Cr',dt:'↑ +7 this week',dtype:'ne'},{v:'23',d:'Awaiting approval',dt:'3 overdue',dtype:'dn'},{v:'6.2d',d:'P2P · target 5d',dt:'↓ −1.8d improving',dtype:'up'},{v:'₹8.4Cr',d:'Aging — immediate action',dt:'Escalation needed',dtype:'dn'},{v:'91%',d:'3-way match',dt:'↑ +3pp vs Q1',dtype:'up'}],
+  warehouse:[{v:'1,847',d:'Across 4 warehouses',dt:'↑ +124 this month',dtype:'up'},{v:'₹187Cr',d:'At cost',dt:'↓ −₹8Cr vs last mo',dtype:'up'},{v:'4.2x',d:'Target: 5x',dt:'↑ +0.3x vs Q1',dtype:'up'},{v:'234',d:'SKUs >90 days idle',dt:'↓ −18 cleared',dtype:'up'},{v:'78%',d:'3,800 sqm total',dt:'Watch — near 80%',dtype:'ne'}],
+  risk:[{v:'5',d:'Immediate escalation',dt:'3 new this week',dtype:'dn'},{v:'11',d:'Monitor weekly',dt:'↑ +2 vs last wk',dtype:'dn'},{v:'8',d:'This quarter',dt:'↑ 8 closed',dtype:'up'},{v:'94%',d:'ISO 9001/14001',dt:'↑ +2pp vs audit',dtype:'up'}],
+  logistics:[{v:'34',d:'Value ₹89Cr',dt:'↑ +3 dispatched',dtype:'ne'},{v:'7',d:'Avg 8 days late',dt:'2 critical path',dtype:'dn'},{v:'12',d:'₹41Cr value',dt:'↑ On schedule',dtype:'up'},{v:'2',d:'Clearance pending',dt:'AP tower sections',dtype:'dn'}],
+};
+
+function populateStaticKPIs() {
+  Object.entries(KDATA).forEach(([pageId, kpis])=>{
+    const page = el('page-'+pageId);
+    if(!page) return;
+    const strip = page.querySelector('.kpi-strip');
+    if(!strip) return;
+    const cards = strip.querySelectorAll('.kc');
+    kpis.forEach((kpi,i)=>{
+      if(i>=cards.length) return;
+      const kv=cards[i].querySelector('.kv'); if(kv) kv.textContent=kpi.v;
+      const kd=cards[i].querySelector('.kd'); if(kd) kd.textContent=kpi.d;
+      const dt=cards[i].querySelector('.kdelta');
+      if(dt){dt.textContent=kpi.dt;dt.className='kdelta '+(kpi.dtype||'ne');}
+    });
+  });
+}
+
+/* ── Sparkline injector ──────────────────────────────── */
+function injectSparklines() {
+  document.querySelectorAll('.kc').forEach((card,idx)=>{
+    if(card.querySelector('svg')) return;
+    const pts=Array.from({length:8},(_,i)=>{
+      const base=50+Math.sin((i+idx*7)*0.9)*18;
+      return Math.max(10,Math.min(90,base+(Math.random()*12-6)));
+    });
+    const col=card.classList.contains('rd')?'#ef4444':card.classList.contains('am')?'#f59e0b':card.classList.contains('em')?'#10b981':card.classList.contains('sk')?'#38bdf8':card.classList.contains('pu')?'#8b5cf6':'#10b981';
+    const w=70,h=20;
+    const xS=w/(pts.length-1);
+    const pd=pts.map((p,i)=>`${i===0?'M':'L'}${i*xS},${h-(p/100*h)}`).join(' ');
+    card.style.position='relative';
+    card.insertAdjacentHTML('beforeend',`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;bottom:8px;right:8px;opacity:.4"><path d="${pd}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round"/><circle cx="${(pts.length-1)*xS}" cy="${h-(pts[pts.length-1]/100*h)}" r="2" fill="${col}"/></svg>`);
+  });
+}
+
+/* ── Boot overrides ──────────────────────────────────── */
+const _origBoot = window.addEventListener;
+window.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(populateStaticKPIs, 150);
+  setTimeout(injectSparklines, 500);
+});
+
+</script>
+</body>
+</html>
